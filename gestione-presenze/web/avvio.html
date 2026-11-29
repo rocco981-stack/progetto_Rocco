@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<title>Gestione Presenze — Avvio</title>
+<style>
+@font-face{font-family:Poppins;font-weight:600;src:url(fonts/poppins-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:700;src:url(fonts/poppins-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:400;src:url(fonts/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:600;src:url(fonts/inter-latin-600-normal.woff2) format("woff2")}
+:root{--grad:linear-gradient(150deg,#348477 0%,#45a68d 52%,#5bbd98 100%);--ink:#243b37;--muted:#6b8681;--line:#e6eeeb;--soft:#f1f7f5}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:15px/1.55 Inter,system-ui,sans-serif;color:var(--ink);background:var(--grad);display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.box{background:#fff;border-radius:22px;max-width:820px;width:100%;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;box-shadow:0 30px 70px -30px rgba(0,0,0,.45)}
+.l{padding:36px}.r{padding:36px;background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.logo{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.logo .m{width:44px;height:44px;border-radius:13px;background:var(--grad);display:flex;align-items:center;justify-content:center}
+.logo b{font-family:Poppins;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:17px}
+h1{font-family:Poppins;font-weight:600;font-size:26px;line-height:1.2;margin:0 0 10px}
+p{color:var(--muted);margin:0 0 14px}
+ol{padding-left:20px;margin:0 0 14px}ol li{margin-bottom:6px}
+.qr svg{width:240px;height:240px;background:#fff;border-radius:14px;padding:8px}
+.link{font-size:13px;word-break:break-all;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:14px 0;width:100%}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border:0;border-radius:12px;font:600 15px Poppins,sans-serif;color:#fff;background:#25d366;cursor:pointer;text-decoration:none}
+.btn.sec{background:#fff;color:#2f4a44;border:1.5px solid #d7e4e0;font-family:Inter;margin-top:10px}
+.st{font-size:13px;padding:8px 12px;border-radius:10px;margin-bottom:12px;background:#fff3df;color:#8a5a00}
+.st.ok{background:#e3f3ed;color:#216054}
+code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:13px}
+@media (max-width:760px){.box{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="l">
+    <div class="logo"><div class="m"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><b>Gestione Presenze</b></div>
+    <h1>Il motore dell'app è acceso</h1>
+    <p>La piattaforma si usa solo dall'app sul telefono. Questo computer conserva i dati: lascialo acceso e non chiudere la finestra nera del programma.</p>
+    <ol>
+      <li>Inquadra il QR code con il telefono, oppure manda il link su WhatsApp.</li>
+      <li>Su iPhone apri il link con Safari → <b>Condividi</b> → <b>Aggiungi alla schermata Home</b>.</li>
+      <li>Su Android apri con Chrome → menu <b>⋮</b> → <b>Installa app</b>.</li>
+      <li>Accedi con nome utente e password.</li>
+    </ol>
+    <div id="help"></div>
+    <p style="font-size:12px;margin:0" id="data"></p>
+  </div>
+  <div class="r" id="share"><p>Caricamento…</p></div>
+</div>
+<script src="vendor/qrcode.js"></script>
+<script>
+"use strict";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const waText = url => `Ciao! Ecco l'app *Gestione Presenze*: ${url}\n\nAccedi con il tuo nome utente e password (Nome.Cognome).\n📱 iPhone: apri il link con Safari → Condividi → "Aggiungi alla schermata Home".\n🤖 Android: apri con Chrome → menu ⋮ → "Installa app".`;
+const qr = t => { const q = qrcode(0, "M"); q.addData(t); q.make(); return q.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); };
+let last = "";
+async function load() {
+  let s;
+  try { s = await (await fetch("api/setup", { cache: "no-store" })).json(); } catch (_) { document.getElementById("share").innerHTML = "<p>Il programma non risponde: è stato chiuso?</p>"; return; }
+  if (s.error) { document.getElementById("share").innerHTML = `<p>${esc(s.error)}</p>`; return; }
+  document.getElementById("data").textContent = "Archivio dati: " + s.dataPath;
+  const t = s.tunnel, url = t.url || (s.lan[0] || "");
+  let status;
+  if (t.url) status = `<div class="st ok">Link internet attivo: funziona ovunque, anche fuori ufficio.</div>`;
+  else if (t.found && t.enabled) status = `<div class="st">Preparazione del link internet in corso…</div>`;
+  else status = `<div class="st">Link valido solo per i telefoni collegati al Wi-Fi dell'ufficio.</div>`;
+  document.getElementById("help").innerHTML = !t.found ? `<p style="font-size:13px"><b>Per avere un link internet</b> (da usare ovunque e necessario per le notifiche sul telefono): scarica il file <code>cloudflared-windows-amd64.exe</code> dal sito ufficiale di Cloudflare (<a href="https://github.com/cloudflare/cloudflared/releases/latest" target="_blank" rel="noopener">pagina di download</a>) e mettilo in questa cartella:<br><code>${esc(s.folder)}</code><br>Il link comparirà qui da solo entro pochi secondi.</p>` : "";
+  const key = url + "|" + status;
+  if (key === last) return;
+  last = key;
+  document.getElementById("share").innerHTML = url ? `${status}<div class="qr">${qr(url)}</div><div class="link">${esc(url)}</div>
+    <a class="btn" href="https://wa.me/?text=${encodeURIComponent(waText(url))}" target="_blank" rel="noopener">Condividi su WhatsApp</a>
+    <button class="btn sec" id="cp">Copia link</button>` : `<p>Nessuna rete disponibile.</p>`;
+  const cp = document.getElementById("cp");
+  if (cp) cp.onclick = () => navigator.clipboard.writeText(url).then(() => cp.textContent = "Link copiato ✓");
+}
+load(); setInterval(load, 4000);
+</script>
+</body>
+</html>

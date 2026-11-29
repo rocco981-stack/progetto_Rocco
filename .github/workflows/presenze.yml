@@ -1,0 +1,57 @@
+# Gestione Presenze: test e compilazione del programma per Windows, macOS e Linux.
+# Ad ogni modifica della cartella gestione-presenze/ produce lo ZIP pronto all'uso
+# (scaricabile dalla scheda Actions → esecuzione → Artifacts).
+# Con un tag "presenze-v*" pubblica lo ZIP come release.
+name: Gestione Presenze
+
+on:
+  push:
+    branches: [main]
+    paths: ['gestione-presenze/**', '.github/workflows/presenze.yml']
+    tags: ['presenze-v*']
+  pull_request:
+    paths: ['gestione-presenze/**', '.github/workflows/presenze.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: gestione-presenze
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+
+      - name: Test
+        run: go vet ./... && go test ./...
+
+      - name: Compila
+        run: |
+          set -e
+          OUT=dist/GestionePresenze
+          mkdir -p $OUT
+          GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o $OUT/GestionePresenze.exe .
+          GOOS=darwin  GOARCH=arm64 go build -trimpath -ldflags "-s -w" -o $OUT/GestionePresenze-Mac-AppleSilicon .
+          GOOS=darwin  GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o $OUT/GestionePresenze-Mac-Intel .
+          GOOS=linux   GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o $OUT/GestionePresenze-Linux .
+          chmod +x $OUT/GestionePresenze-*
+          sed 's/$/\r/' LEGGIMI.txt > $OUT/LEGGIMI.txt
+          (cd dist && zip -qr GestionePresenze.zip GestionePresenze)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GestionePresenze
+          path: gestione-presenze/dist/GestionePresenze.zip
+
+      - name: Pubblica la release
+        if: startsWith(github.ref, 'refs/tags/presenze-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: gestione-presenze/dist/GestionePresenze.zip

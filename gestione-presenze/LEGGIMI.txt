@@ -1,0 +1,80 @@
+GESTIONE PRESENZE - APP PER IPHONE E ANDROID
+=============================================
+
+COME FUNZIONA
+-------------
+La piattaforma si usa SOLO dall'app sul telefono.
+ - Il personale amministrativo risulta PRESENTE in automatico in tutti
+   i giorni lavorativi (dal lunedì al venerdì, esclusi festivi e
+   chiusure). Non deve registrare nulla.
+ - Dall'app segnala solo le assenze: Ferie, Permesso, Malattia, Altro
+   (anche su più giorni). Può annullarle se cambiano i programmi.
+ - Ogni volta che viene segnalata (o annullata) un'assenza, gli
+   amministratori ricevono una notifica: nell'app (campanella), come
+   notifica push sul telefono e, se configurata, via email.
+ - Gli amministratori vedono chi è presente o assente ogni giorno,
+   correggono le giornate, gestiscono festivi e chiusure (anche
+   segnando "presente" chi lavora in un giorno festivo) e scaricano
+   il report Excel.
+
+IL "MOTORE" SUL COMPUTER
+------------------------
+L'app ha bisogno di un computer dell'ufficio che conservi i dati.
+1. Estrarre lo zip in una cartella (es. Documenti\GestionePresenze).
+2. Windows: doppio clic su  GestionePresenze.exe
+   - "Windows ha protetto il PC": Ulteriori informazioni > Esegui comunque.
+   - Richiesta del Firewall: Consenti accesso.
+3. Si apre la PAGINA DI AVVIO con il QR code e il pulsante
+   "Condividi su WhatsApp". Lasciare il computer acceso e NON chiudere
+   la finestra nera del programma.
+Mac: ./GestionePresenze-Mac-AppleSilicon (o -Mac-Intel) dal Terminale.
+Linux: ./GestionePresenze-Linux
+
+LINK INTERNET (per WhatsApp, uso fuori ufficio e notifiche push)
+----------------------------------------------------------------
+Senza altro, l'app funziona con i telefoni collegati al Wi-Fi
+dell'ufficio. Per avere un link https utilizzabile ovunque:
+1. Scaricare dal sito ufficiale di Cloudflare il programma gratuito
+   "cloudflared":
+   https://github.com/cloudflare/cloudflared/releases/latest
+   (per Windows: il file  cloudflared-windows-amd64.exe )
+2. Metterlo nella stessa cartella di GestionePresenze.exe.
+3. Entro pochi secondi la pagina di avvio mostra il link
+   https://....trycloudflare.com con il pulsante WhatsApp.
+Il link cambia ogni volta che il programma viene riavviato: dopo un
+riavvio va rimandato al personale. Per un indirizzo fisso serve un
+dominio con un tunnel Cloudflare con nome, oppure un server in cloud.
+
+INSTALLARE L'APP SUL TELEFONO
+-----------------------------
+iPhone: aprire il link con Safari > Condividi > "Aggiungi alla
+        schermata Home", poi aprire l'app dall'icona.
+Android: aprire il link con Chrome > menu ⋮ > "Installa app".
+
+NOTIFICHE AGLI AMMINISTRATORI
+-----------------------------
+ - Nell'app: scheda "Notifiche" con il numero di avvisi non letti.
+ - Push sul telefono: scheda Notifiche > "Attiva notifiche".
+   Richiede il link internet (https). Su iPhone serve iOS 16.4 o
+   successivo e l'app aggiunta alla schermata Home.
+ - Email: scheda Altro > Avvisi via email (indirizzo personale e
+   server di posta SMTP; per Gmail usare una "password per le app").
+
+ACCESSI
+-------
+Amministratori:  Veronica.Scutari  /  Gaetano.Scutari
+Personale:       Rosalia.Riccardi  /  Federica.Cosenza  /  Lucrezia.Leonetti
+La password iniziale è uguale al nome utente: l'app chiede di
+cambiarla. Gli amministratori possono reimpostarla (scheda Altro).
+Dopo 8 tentativi errati l'accesso viene bloccato per 10 minuti.
+
+VERSIONE DIMOSTRATIVA
+---------------------
+https://rocco981-stack.github.io/progetto_Rocco/gestione-presenze/web/
+Serve solo per provare l'app: ogni telefono ha i propri dati di prova
+e le notifiche compaiono solo sullo stesso dispositivo.
+
+DATI E BACKUP
+-------------
+Tutti i dati sono nella cartella  dati\  accanto al programma
+(presenze.json). Per il backup basta copiare la cartella "dati".
