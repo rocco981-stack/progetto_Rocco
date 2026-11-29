@@ -268,6 +268,9 @@ details summary{cursor:pointer;font-weight:600;color:var(--link);padding:6px 0}
 
 <div id="modalRoot"></div>
 
+<script src="config.js"></script>
+<script src="xlsx.js"></script>
+<script src="cloud.js"></script>
 <script src="demo.js"></script>
 <script src="vendor/qrcode.js"></script>
 <script>
@@ -283,6 +286,7 @@ const ABS_LABEL = { ferie: "Ferie", permesso: "Permesso", malattia: "Malattia", 
 const CODE = { ferie: "F", permesso: "PE", malattia: "M", assenza: "A" };
 const WORK = new Set(["presenza","smart","trasferta"]);
 const IS_DEMO = !!window.GP_DEMO;
+const IS_CLOUD = !!window.GP_IS_CLOUD;
 let ME = null, TYPES = {}, USERS = [], TODAY = "", DEFAULT_PW = false;
 let state = { tab: null, month: null, day: null, calYear: null, staffView: null };
 let pollTimer = null, unread = 0;
@@ -914,7 +918,7 @@ async function renderShare(el) {
       <div class="qr">${qrSVG(url)}</div><div class="linkbox">${esc(url)}</div>
       <a class="btn wa full" href="https://wa.me/?text=${encodeURIComponent(waText(url))}" target="_blank" rel="noopener">${ico("wa", 1.8)} Condividi su WhatsApp</a>
       <button class="btn sec full" id="cp" style="margin-top:10px">Copia link</button>
-      ${IS_DEMO ? `<div class="msg warn">Versione dimostrativa: ogni telefono ha i propri dati di prova e le notifiche arrivano solo sullo stesso dispositivo.</div>` : info && info.tunnel && info.tunnel.url ? `<div class="small muted" style="margin-top:10px">Link internet temporaneo: cambia ogni volta che il programma viene riavviato sul computer.</div>` : ""}`;
+      ${IS_DEMO ? `<div class="msg warn">Versione dimostrativa: ogni telefono ha i propri dati di prova e le notifiche arrivano solo sullo stesso dispositivo.</div>` : !IS_CLOUD && info && info.tunnel && info.tunnel.url ? `<div class="small muted" style="margin-top:10px">Link internet temporaneo: cambia ogni volta che il programma viene riavviato sul computer.</div>` : ""}`;
   } else {
     const t = info ? info.tunnel : {};
     const lan = info && info.lan && info.lan[0];
@@ -927,7 +931,7 @@ async function renderShare(el) {
   if ($("#rl", el)) $("#rl", el).onclick = () => renderShare(el);
 }
 async function renderEmail(el) {
-  if (IS_DEMO) { el.innerHTML = `<b>Avvisi via email</b><div class="small muted" style="margin-top:4px">Disponibili nella versione completa: ogni amministratore può ricevere un'email per ogni assenza segnalata.</div>`; return; }
+  if (IS_DEMO || IS_CLOUD) { el.remove(); return; }
   const s = await api("settings");
   el.innerHTML = `<b>Avvisi via email</b><div class="small muted" style="margin-top:4px">Ricevi anche un'email per ogni assenza segnalata.</div>
     <label class="l">La mia email</label><input type="email" id="em" value="${esc(s.email)}" placeholder="nome@esempio.it" autocomplete="email">

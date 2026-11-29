@@ -235,8 +235,6 @@ func writeXLSX(sheets []*Sheet) ([]byte, error) {
 // ---------- Costruzione del report ----------
 
 var giorni = []string{"Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"}
-var giorniBrevi = []string{"Do", "Lu", "Ma", "Me", "Gi", "Ve", "Sa"}
-var codici = map[string]string{"presenza": "P", "smart": "P", "trasferta": "P", "ferie": "F", "malattia": "M", "permesso": "PE", "assenza": "A"}
 
 func buildReport(from, to, userFilter string) ([]byte, error) {
 	start, _ := time.Parse("2006-01-02", from)
@@ -244,196 +242,56 @@ func buildReport(from, to, userFilter string) ([]byte, error) {
 	if end.Sub(start).Hours()/24 > 400 {
 		return nil, fmt.Errorf("Intervallo troppo ampio (massimo 400 giorni)")
 	}
-	today := time.Now().Format("2006-01-02")
-
-	// utenti inclusi: personale amministrativo + chiunque abbia registrazioni
+	period := fmt.Sprintf("Dal %s al %s", dateIT(from), dateIT(to))
 	all := entriesInRange("", from, to)
-	has := map[string]bool{}
-	for _, e := range all {
-		has[e.User] = true
-	}
-	users := []*User{}
+	sheets := []*Sheet{}
+	used := map[string]bool{}
 	for _, u := range db.Users {
-		if userFilter != "" && !strings.EqualFold(u.Username, userFilter) {
+		if u.Role != "staff" || (userFilter != "" && !strings.EqualFold(u.Username, userFilter)) {
 			continue
 		}
-		if u.Role == "staff" || has[u.Username] {
-			users = append(users, u)
-		}
-	}
-	byKey := map[string]*Entry{}
-	for _, e := range all {
-		byKey[e.User+"|"+e.Date] = e
-	}
-	cal := map[string]*CalDay{}
-	for _, c := range calInRange(from, to) {
-		cal[c.Date] = c
-	}
-	days := []time.Time{}
-	for d := start; !d.After(end); d = d.AddDate(0, 0, 1) {
-		days = append(days, d)
-	}
-	isWork := func(d time.Time) bool {
-		wd := d.Weekday()
-		return wd != time.Saturday && wd != time.Sunday && cal[d.Format("2006-01-02")] == nil
-	}
-	// la presenza è automatica nei giorni lavorativi senza assenze, fino a oggi
-	autoPresent := func(d time.Time, e *Entry) bool {
-		return e == nil && isWork(d) && d.Format("2006-01-02") <= today
-	}
-	expected := 0
-	for _, d := range days {
-		if isWork(d) {
-			expected++
-		}
-	}
-	upTo := to
-	if today < upTo {
-		upTo = today
-	}
-	period := fmt.Sprintf("Periodo: dal %s al %s", dateIT(from), dateIT(to))
-	generated := "Generato il " + time.Now().Format("02/01/2006 alle 15:04")
-	if upTo >= from {
-		generated += " — presenze automatiche calcolate fino al " + dateIT(upTo)
-	}
-
-	// --- Foglio 1: Riepilogo
-	hdr := []string{"Dipendente", "Giorni lavorativi nel periodo", "Giorni di presenza", "Ferie", "Permesso", "Malattia", "Altre assenze", "Totale giorni di assenza", "Presenze in giorni festivi o non lavorativi"}
-	rie := &Sheet{Name: "Riepilogo", Widths: []float64{26, 15, 13, 9, 10, 10, 11, 13, 18}, Freeze: "B5"}
-	rie.Rows = append(rie.Rows, []Cell{{"Report presenze del personale", stTitle}}, []Cell{{period, stLegend}}, []Cell{{generated, stLegend}})
-	hr := []Cell{}
-	for _, h := range hdr {
-		hr = append(hr, Cell{h, stHeader})
-	}
-	rie.Rows = append(rie.Rows, hr)
-	totals := make([]int, len(hdr)-1)
-	for _, u := range users {
-		cnt := map[string]int{}
-		present, extra := 0, 0
-		for _, d := range days {
-			e := byKey[u.Username+"|"+d.Format("2006-01-02")]
-			switch {
-			case autoPresent(d, e):
-				present++
-			case e != nil && workTypes[e.Type]:
-				present++
-				if !isWork(d) {
-					extra++
-				}
-			case e != nil:
-				cnt[e.Type]++
-			}
-		}
-		abs := cnt["ferie"] + cnt["permesso"] + cnt["malattia"] + cnt["assenza"]
-		vals := []int{expected, present, cnt["ferie"], cnt["permesso"], cnt["malattia"], cnt["assenza"], abs, extra}
-		row := []Cell{{u.Name, stDefault}}
-		for i, v := range vals {
-			row = append(row, Cell{v, stCenter})
-			totals[i] += v
-		}
-		rie.Rows = append(rie.Rows, row)
-	}
-	if len(users) > 1 {
-		row := []Cell{{"TOTALE", stBold}, {"", stBold}}
-		for _, v := range totals[1:] {
-			row = append(row, Cell{v, stBold})
-		}
-		rie.Rows = append(rie.Rows, row)
-	}
-
-	// --- Foglio 2: Assenze e variazioni
-	det := &Sheet{Name: "Assenze", Widths: []float64{24, 12, 12, 16, 40, 28, 30}, Freeze: "A5"}
-	det.Rows = append(det.Rows, []Cell{{"Assenze e variazioni registrate", stTitle}}, []Cell{{period + " — nei giorni non elencati il personale risulta presente", stLegend}}, []Cell{})
-	hr = []Cell{}
-	for _, h := range []string{"Dipendente", "Data", "Giorno", "Tipo", "Note", "Calendario", "Registrata il"} {
-		hr = append(hr, Cell{h, stHeader})
-	}
-	det.Rows = append(det.Rows, hr)
-	for _, u := range users {
-		for _, d := range days {
-			ds := d.Format("2006-01-02")
-			e := byKey[u.Username+"|"+ds]
-			if e == nil {
+		sh := &Sheet{Widths: []float64{13, 13, 16, 50}, Freeze: "A5"}
+		sh.Rows = append(sh.Rows, []Cell{{"Assenze di " + u.Name, stTitle}}, []Cell{{period, stLegend}}, []Cell{},
+			[]Cell{{"Data", stHeader}, {"Giorno", stHeader}, {"Tipo", stHeader}, {"Note", stHeader}})
+		tot := map[string]int{}
+		n := 0
+		for _, e := range all {
+			if e.User != u.Username || !absenceTypes[e.Type] {
 				continue
 			}
-			calTxt := ""
-			if c := cal[ds]; c != nil {
-				calTxt = strings.Title(c.Kind) + ": " + c.Desc
-			}
-			det.Rows = append(det.Rows, []Cell{
-				{u.Name, stDefault}, {d, stDate}, {giorni[d.Weekday()], stDefault}, {EntryTypes[e.Type], stDefault},
-				{e.Note, stDefault}, {calTxt, stDefault},
-				{e.UpdatedAt + " (" + e.UpdatedBy + ")", stDefault},
-			})
+			d, _ := time.Parse("2006-01-02", e.Date)
+			sh.Rows = append(sh.Rows, []Cell{{d, stDate}, {giorni[d.Weekday()], stDefault}, {EntryTypes[e.Type], stDefault}, {e.Note, stDefault}})
+			tot[e.Type]++
+			n++
 		}
-	}
-
-	// --- Foglio 3: Prospetto (griglia dipendenti x giorni)
-	pro := &Sheet{Name: "Prospetto", Freeze: "B6"}
-	pro.Widths = []float64{24}
-	pro.Rows = append(pro.Rows,
-		[]Cell{{"Prospetto presenze", stTitle}},
-		[]Cell{{period + "   —   Legenda: P=Presente  F=Ferie  PE=Permesso  M=Malattia  A=Altra assenza  FEST=Festivo  CH=Chiusura", stLegend}},
-		[]Cell{},
-	)
-	r1 := []Cell{{"Dipendente", stHeader}}
-	r2 := []Cell{{"", stHeader}}
-	for _, d := range days {
-		pro.Widths = append(pro.Widths, 5.5)
-		r1 = append(r1, Cell{d.Format("02/01"), stHeader})
-		r2 = append(r2, Cell{giorniBrevi[d.Weekday()], stHeader})
-	}
-	pro.Widths = append(pro.Widths, 11, 11)
-	r1 = append(r1, Cell{"Presenze", stHeader}, Cell{"Assenze", stHeader})
-	r2 = append(r2, Cell{"", stHeader}, Cell{"", stHeader})
-	pro.Rows = append(pro.Rows, r1, r2)
-	for _, u := range users {
-		row := []Cell{{u.Name, stDefault}}
-		present, absent := 0, 0
-		for _, d := range days {
-			ds := d.Format("2006-01-02")
-			e := byKey[u.Username+"|"+ds]
-			st := stCenter
-			txt := ""
-			if c := cal[ds]; c != nil {
-				if c.Kind == "festivo" {
-					st, txt = stFestivo, "FEST"
-				} else {
-					st, txt = stChiusura, "CH"
-				}
-			} else if !isWork(d) {
-				st = stWeekend
-			}
-			switch {
-			case autoPresent(d, e):
-				txt = "P"
-				present++
-			case e != nil && workTypes[e.Type]:
-				txt = "P"
-				present++
-			case e != nil:
-				txt = codici[e.Type]
-				absent++
-			}
-			row = append(row, Cell{txt, st})
+		if n == 0 {
+			sh.Rows = append(sh.Rows, []Cell{{"Nessuna assenza nel periodo", stDefault}})
 		}
-		row = append(row, Cell{present, stCenter}, Cell{absent, stCenter})
-		pro.Rows = append(pro.Rows, row)
-	}
-
-	// --- Foglio 4: Festività e chiusure
-	fc := &Sheet{Name: "Festività e chiusure", Widths: []float64{13, 13, 12, 40}, Freeze: "A4"}
-	fc.Rows = append(fc.Rows, []Cell{{"Festività e chiusure", stTitle}}, []Cell{{period, stLegend}})
-	fc.Rows = append(fc.Rows, []Cell{{"Data", stHeader}, {"Giorno", stHeader}, {"Tipo", stHeader}, {"Descrizione", stHeader}})
-	for _, d := range days {
-		if c := cal[d.Format("2006-01-02")]; c != nil {
-			st := stFestivo
-			if c.Kind == "chiusura" {
-				st = stChiusura
+		parts := []string{}
+		for _, k := range []string{"ferie", "permesso", "malattia", "assenza"} {
+			if tot[k] > 0 {
+				parts = append(parts, fmt.Sprintf("%s: %d", EntryTypes[k], tot[k]))
 			}
-			fc.Rows = append(fc.Rows, []Cell{{d, stDate}, {giorni[d.Weekday()], stDefault}, {strings.Title(c.Kind), st}, {c.Desc, stDefault}})
 		}
+		sh.Rows = append(sh.Rows, []Cell{}, []Cell{{"Totale giorni di assenza", stBold}, {n, stBold}, {"", stBold}, {strings.Join(parts, " · "), stBold}})
+		name := strings.Map(func(r rune) rune {
+			if strings.ContainsRune(`[]:*?/\`, r) {
+				return -1
+			}
+			return r
+		}, u.Name)
+		if len([]rune(name)) > 31 {
+			name = string([]rune(name)[:31])
+		}
+		for used[name] {
+			name += "_"
+		}
+		used[name] = true
+		sh.Name = name
+		sheets = append(sheets, sh)
 	}
-
-	return writeXLSX([]*Sheet{rie, det, pro, fc})
+	if len(sheets) == 0 {
+		sheets = append(sheets, &Sheet{Name: "Assenze", Rows: [][]Cell{{{"Nessun dipendente", stTitle}}}})
+	}
+	return writeXLSX(sheets)
 }

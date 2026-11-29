@@ -1,8 +1,8 @@
 // Service worker dell'app Gestione Presenze:
 // - rende l'app installabile e la apre anche con connessione lenta
 // - riceve le notifiche push per gli amministratori
-const CACHE = "presenze-v3";
-const SHELL = ["./", "index.html", "manifest.webmanifest", "demo.js", "vendor/qrcode.js",
+const CACHE = "presenze-v4";
+const SHELL = ["./", "index.html", "manifest.webmanifest", "config.js", "xlsx.js", "cloud.js", "demo.js", "vendor/qrcode.js",
   "icons/icon-192.png", "icons/badge-96.png", "icons/apple-touch-icon.png",
   "fonts/poppins-latin-600-normal.woff2", "fonts/poppins-latin-700-normal.woff2",
   "fonts/inter-latin-400-normal.woff2", "fonts/inter-latin-600-normal.woff2"];
