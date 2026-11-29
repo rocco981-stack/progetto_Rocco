@@ -24,6 +24,10 @@ Se l'avvio non riesce compare un riquadro con i dettagli e la **modalità sicura
 
 Istruzioni complete, dati e sicurezza: [`LEGGIMI.txt`](LEGGIMI.txt). Componenti open source e licenze: [`TERZE_PARTI.txt`](TERZE_PARTI.txt) e `app/licenses/`.
 
+## Gestione Presenze
+
+Nella cartella [`gestione-presenze/`](gestione-presenze/) c'è l'app per iPhone e Android per le presenze del personale amministrativo (presenza automatica, segnalazione assenze con notifica agli amministratori, report Excel). Demo da condividere: https://rocco981-stack.github.io/progetto_Rocco/gestione-presenze/web/
+
 ## Struttura
 
 | Percorso | Contenuto |

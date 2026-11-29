@@ -1,0 +1,976 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#348477">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Presenze">
+<meta name="description" content="Presenze e assenze del personale">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Gestione Presenze</title>
+<style>
+@font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(fonts/poppins-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(fonts/poppins-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:700;font-display:swap;src:url(fonts/poppins-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(fonts/inter-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:700;font-display:swap;src:url(fonts/inter-latin-700-normal.woff2) format("woff2")}
+:root{
+  --brand:#3f9f88; --brand-d:#348477; --brand-l:#5bbd98; --brand-xd:#216054;
+  --grad:linear-gradient(150deg,#348477 0%,#45a68d 52%,#5bbd98 100%);
+  --btn:linear-gradient(135deg,#3f9f88,#56b897);
+  --ink:#243b37; --label:#3d544f; --text2:#51665f; --muted:#6b8681; --muted2:#8aa09a; --ph:#9db3ad;
+  --line:#dbe6e3; --line2:#e6eeeb; --field:#fbfdfc; --link:#2f8277; --soft:#f1f7f5; --bg:#f4f8f7;
+  --err:#b3261e; --errbg:#fdecea; --ok:#216054; --okbg:#e3f3ed; --warn:#9a5b12; --warnbg:#fff3df;
+  --fest:#fbe1e1; --festInk:#9b2c2c; --ch:#fff0d4; --chInk:#8a5a00; --we:#eef3f1;
+  --head:Poppins,system-ui,sans-serif; --body:Inter,system-ui,-apple-system,sans-serif;
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);overscroll-behavior-y:none}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,h4{font-family:var(--head);color:var(--ink);margin:0}
+a{color:var(--link);text-decoration:none;cursor:pointer}
+.hidden{display:none!important}
+::placeholder{color:var(--ph)}
+@media (min-width:640px){ body{background:#e4ece9} }
+
+/* ---------- accesso ---------- */
+#login{min-height:100vh;min-height:100dvh;display:flex;background:#fff}
+.brand-panel{position:relative;width:520px;flex-shrink:0;background:var(--grad);overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:56px 52px}
+.brand-panel .c1{position:absolute;top:-120px;right:-120px;width:360px;height:360px;border-radius:50%;background:rgba(255,255,255,.08)}
+.brand-panel .c2{position:absolute;bottom:-90px;left:-80px;width:280px;height:280px;border-radius:50%;background:rgba(255,255,255,.06)}
+.brand-panel>div{position:relative}
+.logo{display:flex;align-items:center;gap:14px}
+.logo .mark{width:46px;height:46px;border-radius:13px;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo .name{font-family:var(--head);font-weight:700;font-size:21px;letter-spacing:.06em;color:#fff;text-transform:uppercase}
+.brand-panel h1{margin:0 0 18px;font-weight:600;font-size:38px;line-height:1.18;color:#fff}
+.brand-panel p{margin:0;font-size:16px;line-height:1.6;color:rgba(255,255,255,.88);max-width:360px}
+.brand-stats{display:flex;gap:30px}
+.brand-stats .v{font-family:var(--head);font-weight:700;font-size:26px;color:#fff}
+.brand-stats .k{font-size:13px;color:rgba(255,255,255,.8)}
+.form-panel{flex:1;display:flex;align-items:center;justify-content:center;padding:48px}
+.form-box{width:100%;max-width:400px}
+.form-box .mlogo{display:none;margin-bottom:28px}
+.form-box .mlogo .mark{background:var(--grad)}
+.form-box .mlogo .name{color:var(--ink);font-size:18px}
+.form-box h2{margin:0 0 8px;font-weight:600;font-size:28px}
+.form-box .sub{margin:0 0 30px;font-size:15px;color:var(--muted)}
+.flabel{display:block;font-size:13px;font-weight:600;color:var(--label);margin-bottom:7px}
+.field{width:100%;height:50px;padding:0 15px;border:1.5px solid var(--line);border-radius:11px;font-size:16px;font-family:var(--body);color:var(--ink);background:var(--field);transition:border-color .15s,box-shadow .15s}
+.field:focus,select:focus,textarea:focus,input:focus{outline:none;border-color:#41a08a;box-shadow:0 0 0 3px rgba(65,160,138,.18)}
+.check{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--text2);cursor:pointer}
+.check input{width:18px;height:18px;accent-color:#41a08a;margin:0}
+.btn-main{width:100%;height:52px;border:none;border-radius:11px;background:var(--btn);color:#fff;font-family:var(--head);font-weight:600;font-size:16px;cursor:pointer;box-shadow:0 8px 20px -8px rgba(63,159,136,.6)}
+.btn-main:active{filter:brightness(.94)}
+.foot{margin:28px 0 0;text-align:center;font-size:13px;color:var(--muted2)}
+@media (max-width:900px){
+  .brand-panel{display:none}
+  .form-panel{padding:calc(28px + var(--sat)) 20px 28px;align-items:flex-start}
+  .form-box{margin-top:5vh}
+  .form-box .mlogo{display:flex}
+}
+
+/* ---------- guscio dell'app ---------- */
+#app{max-width:560px;margin:0 auto;min-height:100vh;min-height:100dvh;background:var(--bg);position:relative}
+@media (min-width:640px){ #app{box-shadow:0 0 40px rgba(36,59,55,.12)} }
+.topbar{position:sticky;top:0;z-index:20;background:var(--grad);color:#fff;padding:calc(12px + var(--sat)) 18px 14px;display:flex;align-items:center;gap:12px;overflow:hidden}
+.topbar::after{content:"";position:absolute;top:-70px;right:-50px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.08);pointer-events:none}
+.topbar .mark{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.topbar h1{color:#fff;font-size:18px;font-weight:600;line-height:1.2;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .sub{display:block;font-family:var(--body);font-size:12px;font-weight:500;opacity:.85}
+.avatar{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.2);border:1.5px solid rgba(255,255,255,.5);color:#fff;font-family:var(--head);font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;z-index:1;flex-shrink:0}
+main{padding:16px 14px calc(96px + var(--sab))}
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;z-index:30;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);border-top:1px solid var(--line2);display:flex;padding:6px 4px calc(6px + var(--sab))}
+.tabbar button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;color:var(--muted2);font-size:11px;font-weight:600;cursor:pointer;position:relative;border-radius:12px}
+.tabbar button svg{width:24px;height:24px}
+.tabbar button.on{color:var(--brand-d)}
+.tabbar button.on .ic{background:#e2f2ec}
+.tabbar .ic{padding:3px 16px;border-radius:14px;display:flex}
+.tabbar .bdg{position:absolute;top:2px;left:calc(50% + 6px);background:#d64545;color:#fff;font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid #fff}
+
+/* ---------- componenti ---------- */
+.card{background:#fff;border:1px solid var(--line2);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(36,59,55,.04)}
+.card h2{font-size:17px;font-weight:600;margin-bottom:12px}
+.card h3{font-size:15px;font-weight:600;margin-bottom:8px}
+.sec-title{font-family:var(--head);font-weight:600;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:20px 4px 10px}
+label.l{display:block;font-size:13px;font-weight:600;color:var(--label);margin:14px 0 7px}
+input:not([type=checkbox]),select,textarea{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:11px;background:var(--field);min-height:48px;font-size:16px}
+textarea{resize:vertical;min-height:70px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:12px;border:none;background:var(--btn);color:#fff;font-family:var(--head);font-weight:600;font-size:15px;cursor:pointer;white-space:nowrap;box-shadow:0 6px 16px -8px rgba(63,159,136,.6)}
+.btn:active{filter:brightness(.94)}
+.btn.sec{background:#fff;color:#2f4a44;border:1.5px solid #d7e4e0;box-shadow:none;font-family:var(--body)}
+.btn.danger{background:#fff;color:var(--err);border:1.5px solid #f0c9c5;box-shadow:none;font-family:var(--body)}
+.btn.wa{background:#25d366;box-shadow:0 6px 16px -8px rgba(37,211,102,.7)}
+.btn.full{width:100%}
+.btn.sm{min-height:38px;padding:0 13px;font-size:13px;border-radius:10px}
+.btn.icon{width:44px;min-height:44px;padding:0;font-size:22px}
+.btn svg{width:20px;height:20px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.msg{margin-top:12px;padding:11px 14px;border-radius:12px;font-size:14px}
+.msg.err{background:var(--errbg);color:var(--err)}
+.msg.ok{background:var(--okbg);color:var(--ok)}
+.msg.info{background:var(--soft);color:var(--label)}
+.msg.warn{background:var(--warnbg);color:var(--warn)}
+.muted{color:var(--muted)} .small{font-size:13px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:30px;padding:9px 15px;cursor:pointer;font-weight:500;font-size:14px;color:var(--text2)}
+.chip.on{border-color:var(--brand);background:#e6f4ef;color:var(--brand-xd);font-weight:600}
+.tag{display:inline-block;padding:2px 9px;border-radius:7px;font-size:12px;font-weight:600}
+.t-presente{background:#dcf1ea;color:#1d5f4f}
+.t-ferie{background:#fff1cc;color:#865d00}.t-malattia{background:#fde3e3;color:#a12a2a}.t-permesso{background:#dff3f6;color:#17666f}.t-assenza{background:#ebe4f7;color:#5a3a9c}
+.t-festivo{background:var(--fest);color:var(--festInk)}.t-chiusura{background:var(--ch);color:var(--chInk)}.t-riposo{background:#e9eceb;color:#4a5552}
+.list{display:flex;flex-direction:column}
+.li{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line2)}
+.li:last-child{border-bottom:0}
+.li .grow{flex:1;min-width:0}
+.li .t1{font-weight:600}
+.li .t2{font-size:13px;color:var(--muted)}
+.li.click{cursor:pointer}
+.av{width:40px;height:40px;border-radius:50%;background:#e2f2ec;color:var(--brand-xd);font-family:var(--head);font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.empty{text-align:center;color:var(--muted);padding:18px 8px;font-size:14px}
+
+/* stato di oggi */
+.hero{background:var(--grad);color:#fff;border-radius:22px;padding:20px;position:relative;overflow:hidden;margin-bottom:14px;box-shadow:0 14px 30px -18px rgba(52,132,119,.8)}
+.hero::after{content:"";position:absolute;bottom:-70px;right:-40px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.09)}
+.hero .k{font-size:13px;font-weight:600;opacity:.85;text-transform:capitalize}
+.hero .st{display:flex;align-items:center;gap:12px;margin:12px 0 4px;position:relative;z-index:1}
+.hero .st .ic{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.hero .st b{font-family:var(--head);font-size:24px;font-weight:600;line-height:1.15}
+.hero .d{font-size:14px;opacity:.9;position:relative;z-index:1}
+.hero.abs{background:linear-gradient(150deg,#b7791f,#d69e2e)}
+.hero.off{background:linear-gradient(150deg,#6b8681,#8aa09a)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--soft);border-radius:14px;padding:12px}
+.stat .v{font-family:var(--head);font-size:22px;font-weight:700;color:var(--brand-d);line-height:1.1}
+.stat .k{font-size:12px;color:var(--muted);margin-top:3px}
+
+/* calendario */
+.monthbar{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.monthbar .title{flex:1;font-family:var(--head);font-size:17px;font-weight:600;text-align:center;text-transform:capitalize}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .dow{font-size:11px;font-weight:600;color:var(--muted);text-align:center;padding:2px 0;text-transform:uppercase}
+.day{aspect-ratio:1/1.12;border-radius:11px;background:#fff;border:1.5px solid var(--line2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;font-family:var(--head);font-weight:600;font-size:14px;position:relative}
+.day.out{visibility:hidden}
+.day.we{background:var(--we);color:var(--muted)}
+.day.fest{background:var(--fest);color:var(--festInk);border-color:#f3cccc}
+.day.ch{background:var(--ch);color:var(--chInk);border-color:#f5dfb3}
+.day.today{border-color:var(--brand);box-shadow:0 0 0 2px rgba(63,159,136,.35)}
+.day .dot{width:7px;height:7px;border-radius:50%}
+.day .code{font-family:var(--body);font-size:10px;font-weight:700;padding:0 5px;border-radius:5px;line-height:15px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{width:12px;height:12px;border-radius:4px;display:inline-block}
+
+/* fogli modali (dal basso) */
+.overlay{position:fixed;inset:0;background:rgba(36,59,55,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50;animation:fade .15s}
+.sheet{background:#fff;border-radius:22px 22px 0 0;width:100%;max-width:560px;max-height:92vh;max-height:92dvh;overflow:auto;padding:10px 20px calc(20px + var(--sab));animation:up .2s ease-out}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.sheet h3{font-size:19px;font-weight:600;text-transform:none}
+.sheet .actions{display:flex;gap:10px;margin-top:20px}
+.sheet .actions .btn{flex:1}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}}
+.toast{position:fixed;left:50%;bottom:calc(88px + var(--sab));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-weight:500;font-size:14px;z-index:60;box-shadow:0 10px 28px rgba(0,0,0,.25);width:max-content;max-width:calc(100% - 32px)}
+.toast.err{background:var(--err)}
+.banner{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1.5px solid #cfe5dd;border-radius:16px;padding:14px;margin-bottom:14px}
+.banner .bi{width:36px;height:36px;border-radius:10px;background:#e2f2ec;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.banner .x{background:none;border:0;color:var(--muted2);font-size:20px;cursor:pointer;padding:0 4px;line-height:1}
+.demo-bar{background:#fff3df;color:#8a5a00;font-size:12px;font-weight:600;text-align:center;padding:6px 10px}
+.notif.unread{background:#f3faf7;margin:0 -18px;padding-left:18px;padding-right:18px}
+.notif .ndot{width:9px;height:9px;border-radius:50%;background:#d64545;flex-shrink:0}
+.qr{display:flex;justify-content:center;padding:6px 0 4px}
+.qr svg,.qr img{width:200px;height:200px}
+.linkbox{font-size:13px;word-break:break-all;background:var(--soft);border-radius:10px;padding:10px 12px;color:var(--label);margin:10px 0}
+details summary{cursor:pointer;font-weight:600;color:var(--link);padding:6px 0}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.8a3.3 3.3 0 0 1 0 6.4M18 14.8c2 .7 3.2 2.4 3.5 5.2"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24"><path d="M3.5 20.5l1.3-4.3A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 8.5c0 3.5 2.8 6.5 6.5 6.5l1-1.6-2-1-1 1c-1.3-.5-2.4-1.6-2.9-2.9l1-1-1-2z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12M7.5 10.5 12 15l4.5-4.5M5 20h14"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></symbol>
+</svg>
+
+<!-- ============ ACCESSO ============ -->
+<section id="login" class="hidden">
+  <div class="brand-panel">
+    <div class="c1" aria-hidden="true"></div><div class="c2" aria-hidden="true"></div>
+    <div class="logo">
+      <div class="mark"><svg width="26" height="26" fill="none" stroke="#3f9f88" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-logo"/></svg></div>
+      <span class="name">Gestione Presenze</span>
+    </div>
+    <div>
+      <h1>Le presenze del tuo team, sotto controllo.</h1>
+      <p>Presenza automatica nei giorni lavorativi: segnala solo le assenze. Gli amministratori ricevono subito una notifica.</p>
+    </div>
+    <div class="brand-stats">
+      <div><div class="v">App</div><div class="k">Su iPhone e Android</div></div>
+      <div><div class="v">Excel</div><div class="k">Report pronti da scaricare</div></div>
+    </div>
+  </div>
+  <div class="form-panel">
+    <div class="form-box">
+      <div class="logo mlogo">
+        <div class="mark"><svg width="24" height="24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-logo"/></svg></div>
+        <span class="name">Gestione Presenze</span>
+      </div>
+      <div id="demoLogin"></div>
+      <h2>Accedi al tuo account</h2>
+      <p class="sub">Inserisci le credenziali aziendali per continuare.</p>
+      <form id="loginForm" autocomplete="on">
+        <label for="lu" class="flabel">Nome utente</label>
+        <input id="lu" class="field" type="text" placeholder="Nome.Cognome" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required style="margin-bottom:20px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px">
+          <label for="lp" class="flabel" style="margin:0">Password</label>
+          <a id="forgot" style="font-size:13px;font-weight:500">Password dimenticata?</a>
+        </div>
+        <input id="lp" class="field" type="password" placeholder="••••••••" autocomplete="current-password" required style="margin-bottom:18px">
+        <label class="check" style="margin-bottom:24px"><input type="checkbox" id="lr" checked> Ricordami su questo dispositivo</label>
+        <button type="submit" class="btn-main">Accedi</button>
+        <div id="loginMsg"></div>
+      </form>
+      <div id="installLogin"></div>
+      <p class="foot">Problemi di accesso? <a id="support" style="font-weight:600">Contatta l'amministratore</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ APP ============ -->
+<div id="app" class="hidden">
+  <div id="demoBar"></div>
+  <div class="topbar">
+    <div class="mark"><svg width="20" height="20" fill="none" stroke="#3f9f88" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><use href="#i-logo"/></svg></div>
+    <h1 id="title">Gestione Presenze</h1>
+    <div class="avatar" id="avatar" role="button" aria-label="Account"></div>
+  </div>
+  <main id="view"></main>
+  <nav class="tabbar" id="tabbar"></nav>
+</div>
+
+<div id="modalRoot"></div>
+
+<script src="demo.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script>
+"use strict";
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ico = (id, sw = 2, color = "currentColor") => `<svg viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"><use href="#i-${id}"/></svg>`;
+const MESI = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+const DOW = ["Lun","Mar","Mer","Gio","Ven","Sab","Dom"];
+const ABS = ["ferie","permesso","malattia","assenza"];
+const ABS_LABEL = { ferie: "Ferie", permesso: "Permesso", malattia: "Malattia", assenza: "Altro" };
+const CODE = { ferie: "F", permesso: "PE", malattia: "M", assenza: "A" };
+const WORK = new Set(["presenza","smart","trasferta"]);
+const IS_DEMO = !!window.GP_DEMO;
+let ME = null, TYPES = {}, USERS = [], TODAY = "", DEFAULT_PW = false;
+let state = { tab: null, month: null, day: null, calYear: null, staffView: null };
+let pollTimer = null, unread = 0;
+
+// ---------- utilità ----------
+async function api(path, opts = {}) {
+  const o = { method: opts.method || "GET", headers: {}, credentials: "same-origin" };
+  if (opts.body !== undefined) { o.body = JSON.stringify(opts.body); o.headers["Content-Type"] = "application/json"; }
+  let r;
+  try { r = await fetch("api/" + path, o); }
+  catch (_) { throw new Error("Connessione assente: controlla la rete e riprova"); }
+  let data = null;
+  try { data = await r.json(); } catch (_) {}
+  if (r.status === 401 && path !== "login") { showLogin(); throw new Error("Sessione scaduta"); }
+  if (!r.ok) throw new Error((data && data.error) || "Errore " + r.status);
+  return data;
+}
+function toast(msg, err) {
+  $$(".toast").forEach(t => t.remove());
+  const t = document.createElement("div");
+  t.className = "toast" + (err ? " err" : "");
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), err ? 4500 : 2800);
+}
+const pad = n => String(n).padStart(2, "0");
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseD = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const addDays = (s, n) => { const d = parseD(s); d.setDate(d.getDate() + n); return ymd(d); };
+const fmtIT = s => { const [y,m,d] = s.split("-"); return `${d}/${m}/${y}`; };
+const fmtShort = s => parseD(s).toLocaleDateString("it-IT", { day: "numeric", month: "short" });
+const longDate = s => parseD(s).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
+const isWE = d => d.getDay() === 0 || d.getDay() === 6;
+const monthLabel = m => { const [y, mm] = m.split("-").map(Number); return `${MESI[mm-1]} ${y}`; };
+const shiftMonth = (m, k) => { const [y, mm] = m.split("-").map(Number); const d = new Date(y, mm-1+k, 1); return `${d.getFullYear()}-${pad(d.getMonth()+1)}`; };
+const daysOfMonth = m => { const [y, mm] = m.split("-").map(Number); const n = new Date(y, mm, 0).getDate(); return Array.from({length:n}, (_, i) => new Date(y, mm-1, i+1)); };
+const initials = n => n.split(/\s+/).map(x => x[0]).slice(0, 2).join("").toUpperCase();
+const typeLabel = t => t === "assenza" ? "Altra assenza" : (TYPES[t] || t);
+const plural = (n, s, p) => n === 1 ? s : p;
+const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const userName = u => (USERS.find(x => x.username === u) || {}).name || u;
+
+// stato di un giorno per una persona: presente / assenza / festivo / chiusura / riposo / futuro
+function dayStatus(ds, entry, cal) {
+  if (entry && WORK.has(entry.type)) return { k: "presente", label: "Presente" };
+  if (entry) return { k: entry.type, label: typeLabel(entry.type), note: entry.note };
+  if (cal) return { k: cal.kind, label: cal.kind === "festivo" ? "Festivo" : "Chiusura", note: cal.desc };
+  if (isWE(parseD(ds))) return { k: "riposo", label: "Non lavorativo" };
+  if (ds > TODAY) return { k: "previsto", label: "Presente (previsto)" };
+  return { k: "presente", label: "Presente" };
+}
+
+// raggruppa assenze consecutive (saltando weekend e festivi) in periodi
+function groupAbsences(entries, calBy) {
+  const list = entries.filter(e => ABS.includes(e.type)).sort((a, b) => a.date < b.date ? -1 : 1);
+  const groups = [];
+  const nextWork = ds => { let d = addDays(ds, 1); for (let i = 0; i < 20; i++) { if (!isWE(parseD(d)) && !calBy[d]) return d; d = addDays(d, 1); } return d; };
+  for (const e of list) {
+    const g = groups[groups.length - 1];
+    if (g && g.user === e.user && g.type === e.type && g.note === e.note && nextWork(g.to) === e.date) { g.to = e.date; g.days++; }
+    else groups.push({ user: e.user, type: e.type, note: e.note, from: e.date, to: e.date, days: 1, updatedAt: e.updatedAt });
+  }
+  return groups;
+}
+const periodText = g => g.from === g.to ? longDate(g.from) : `dal ${fmtShort(g.from)} al ${fmtShort(g.to)}`;
+
+// ---------- accesso ----------
+function showLogin() {
+  ME = null;
+  clearInterval(pollTimer);
+  $("#app").classList.add("hidden");
+  $("#login").classList.remove("hidden");
+  $("#modalRoot").innerHTML = "";
+  renderInstall($("#installLogin"));
+  if (IS_DEMO) $("#demoLogin").innerHTML = `<div class="msg warn" style="margin:0 0 20px">Versione dimostrativa: prova con <b>Rosalia.Riccardi</b> (personale) o <b>Veronica.Scutari</b> (amministratore). La password è uguale al nome utente. I dati restano solo su questo telefono.</div>`;
+}
+const contactMsg = () => { $("#loginMsg").innerHTML = `<div class="msg info">Rivolgiti a un amministratore (Veronica o Gaetano Scutari): può ripristinare la tua password dall'app.</div>`; };
+$("#forgot").onclick = contactMsg;
+$("#support").onclick = contactMsg;
+$("#loginForm").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  $("#loginMsg").innerHTML = "";
+  try {
+    await api("login", { method: "POST", body: { username: $("#lu").value, password: $("#lp").value, remember: $("#lr").checked } });
+    $("#lp").value = "";
+    await boot();
+  } catch (e) { $("#loginMsg").innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+});
+
+const TABS = {
+  staff: [["oggi","Oggi","home"],["calendario","Calendario","cal"],["assenze","Assenze","list"]],
+  admin: [["oggi","Oggi","home"],["notifiche","Notifiche","bell"],["personale","Personale","users"],["festivi","Festivi","flag"],["altro","Altro","more"]],
+};
+async function boot() {
+  const me = await api("me");
+  ME = me.user; TYPES = me.types; TODAY = me.today; DEFAULT_PW = me.defaultPassword;
+  state.month = TODAY.slice(0, 7); state.day = TODAY; state.calYear = Number(TODAY.slice(0, 4));
+  $("#login").classList.add("hidden");
+  $("#app").classList.remove("hidden");
+  $("#avatar").textContent = initials(ME.name);
+  $("#demoBar").innerHTML = IS_DEMO ? `<div class="demo-bar">Versione dimostrativa · i dati restano su questo dispositivo</div>` : "";
+  if (ME.role === "admin") USERS = await api("users");
+  const tabs = TABS[ME.role === "admin" ? "admin" : "staff"];
+  $("#tabbar").innerHTML = tabs.map(([k, l, i]) => `<button data-tab="${k}"><span class="ic">${ico(i, 2)}</span>${l}${k === "notifiche" ? `<span class="bdg hidden" id="bdg"></span>` : ""}</button>`).join("");
+  $$("#tabbar button").forEach(b => b.onclick = () => go(b.dataset.tab));
+  const h = location.hash.slice(1);
+  go(tabs.some(t => t[0] === h) ? h : "oggi");
+  if (ME.role === "admin") { pollUnread(); clearInterval(pollTimer); pollTimer = setInterval(pollUnread, 30000); }
+}
+function go(tab) {
+  state.tab = tab;
+  if (location.hash !== "#" + tab) history.replaceState(null, "", "#" + tab);
+  $$("#tabbar button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+  window.scrollTo(0, 0);
+  const views = ME.role === "admin"
+    ? { oggi: adminToday, notifiche: viewNotifications, personale: viewStaff, festivi: viewHolidays, altro: viewMore }
+    : { oggi: staffHome, calendario: staffCalendar, assenze: staffAbsences };
+  views[tab]().catch(e => toast(e.message, true));
+}
+function setTitle(t, sub) { $("#title").innerHTML = esc(t) + (sub ? `<span class="sub">${esc(sub)}</span>` : ""); }
+$("#avatar").onclick = () => accountSheet();
+
+async function pollUnread() {
+  try {
+    const r = await api("notifications?count=1");
+    unread = r.unread;
+    const b = $("#bdg");
+    if (b) { b.textContent = unread > 99 ? "99+" : unread; b.classList.toggle("hidden", !unread); }
+    if (navigator.setAppBadge) { unread ? navigator.setAppBadge(unread).catch(()=>{}) : navigator.clearAppBadge().catch(()=>{}); }
+  } catch (_) {}
+}
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.addEventListener("message", ev => {
+    if (!ME) return;
+    if (ev.data && ev.data.type === "notifica") { pollUnread(); if (state.tab === "notifiche") viewNotifications(); }
+    if (ev.data && ev.data.type === "apri" && ME.role === "admin") go("notifiche");
+  });
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && ME && ME.role === "admin") pollUnread(); });
+
+// ---------- fogli modali ----------
+function sheet(html, onMount) {
+  const root = $("#modalRoot");
+  root.innerHTML = `<div class="overlay"><div class="sheet" role="dialog"><div class="grab"></div>${html}</div></div>`;
+  const ov = root.firstChild;
+  ov.addEventListener("click", e => { if (e.target === ov) closeSheet(); });
+  onMount && onMount(ov.firstChild);
+}
+function closeSheet() { $("#modalRoot").innerHTML = ""; }
+
+function accountSheet() {
+  sheet(`<div style="display:flex;gap:14px;align-items:center"><div class="av" style="width:48px;height:48px;font-size:17px">${esc(initials(ME.name))}</div>
+    <div><h3>${esc(ME.name)}</h3><div class="small muted">${ME.role === "admin" ? "Amministratore" : "Personale amministrativo"} · ${esc(ME.username)}</div></div></div>
+    <div class="list" style="margin-top:14px">
+      <div class="li click" id="aPw"><div class="grow t1">Cambia password</div><span class="muted">›</span></div>
+      <div class="li click" id="aOut"><div class="grow t1" style="color:var(--err)">Esci</div></div>
+    </div>`, m => {
+    $("#aPw", m).onclick = passwordSheet;
+    $("#aOut", m).onclick = async () => { await api("logout", { method: "POST" }).catch(()=>{}); showLogin(); };
+  });
+}
+function passwordSheet() {
+  sheet(`<h3>Cambia password</h3>
+    <label class="l">Password attuale</label><input type="password" id="pwo" autocomplete="current-password">
+    <label class="l">Nuova password (almeno 6 caratteri)</label><input type="password" id="pwn" autocomplete="new-password">
+    <label class="l">Ripeti la nuova password</label><input type="password" id="pwn2" autocomplete="new-password">
+    <div id="pwm"></div>
+    <div class="actions"><button class="btn sec" id="pwc">Annulla</button><button class="btn" id="pws">Salva</button></div>`, m => {
+    $("#pwc", m).onclick = closeSheet;
+    $("#pws", m).onclick = async () => {
+      if ($("#pwn", m).value !== $("#pwn2", m).value) { $("#pwm", m).innerHTML = `<div class="msg err">Le due password non coincidono</div>`; return; }
+      try { await api("password", { method: "POST", body: { old: $("#pwo", m).value, new: $("#pwn", m).value } }); DEFAULT_PW = false; closeSheet(); toast("Password aggiornata"); go(state.tab); }
+      catch (e) { $("#pwm", m).innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+    };
+  });
+}
+
+// ---------- installazione dell'app ----------
+let deferredPrompt = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredPrompt = e; $$(".install-slot").forEach(renderInstall); });
+window.addEventListener("appinstalled", () => { deferredPrompt = null; $$(".install-slot").forEach(el => el.innerHTML = ""); });
+function renderInstall(el) {
+  if (!el) return;
+  el.classList.add("install-slot");
+  let dismissed = false;
+  try { dismissed = localStorage.getItem("gp-install-x") === "1"; } catch (_) {}
+  if (isStandalone() || dismissed) { el.innerHTML = ""; return; }
+  let body = "";
+  if (deferredPrompt) body = `<button class="btn sm" id="instBtn" style="margin-top:8px">${ico("down")} Installa l'app</button>`;
+  else if (isIOS()) body = `<div class="small" style="margin-top:4px">In Safari tocca <b>Condividi</b> ${ico("share", 2, "#2f8277").replace("<svg", '<svg style="width:16px;height:16px;vertical-align:-3px"')} e poi <b>Aggiungi alla schermata Home</b>.</div>`;
+  else body = `<div class="small" style="margin-top:4px">Apri il menu del browser <b>⋮</b> e scegli <b>Installa app</b> o <b>Aggiungi a schermata Home</b>.</div>`;
+  el.innerHTML = `<div class="banner" style="margin-top:20px"><div class="bi">${ico("down", 2, "#348477")}</div><div style="flex:1"><b>Installa l'app sul telefono</b>${body}</div><button class="x" aria-label="Chiudi">×</button></div>`;
+  $(".x", el).onclick = () => { try { localStorage.setItem("gp-install-x", "1"); } catch (_) {} el.innerHTML = ""; };
+  const b = $("#instBtn", el);
+  if (b) b.onclick = async () => { deferredPrompt.prompt(); await deferredPrompt.userChoice.catch(()=>{}); deferredPrompt = null; el.innerHTML = ""; };
+}
+function pwBanner() {
+  return DEFAULT_PW ? `<div class="banner" style="border-color:#f3d9a7;background:#fffaf0"><div class="bi" style="background:#fff0d4">🔒</div><div style="flex:1"><b>Cambia la password</b><div class="small muted">Stai usando la password iniziale.</div><button class="btn sm sec" style="margin-top:8px" onclick="passwordSheet()">Cambia ora</button></div></div>` : "";
+}
+
+// ---------- segnalazione assenza ----------
+function absenceSheet(opts = {}) {
+  const isAdmin = ME.role === "admin";
+  let sel = opts.type || "ferie";
+  const from = opts.from || TODAY;
+  const staff = USERS.filter(u => u.role === "staff");
+  sheet(`<h3>${isAdmin ? "Inserisci un'assenza" : "Segnala un'assenza"}</h3>
+    <div class="small muted" style="margin-top:2px">${isAdmin ? "L'assenza viene registrata senza inviare notifiche." : "Negli altri giorni lavorativi risulti presente in automatico."}</div>
+    ${isAdmin ? `<label class="l">Dipendente</label><select id="au">${staff.map(u => `<option value="${esc(u.username)}" ${u.username === opts.user ? "selected" : ""}>${esc(u.name)}</option>`).join("")}</select>` : ""}
+    <label class="l">Tipo di assenza</label>
+    <div class="chips" id="at">${ABS.map(t => `<button type="button" class="chip ${t === sel ? "on" : ""}" data-t="${t}">${ABS_LABEL[t]}</button>`).join("")}</div>
+    <div class="row2"><div><label class="l">Dal</label><input type="date" id="af" value="${from}"></div><div><label class="l">Al</label><input type="date" id="ato" value="${opts.to || from}"></div></div>
+    <div class="small muted" id="acount" style="margin-top:8px">&nbsp;</div>
+    <label class="l" id="anl">Note (facoltative)</label><textarea id="an" rows="2" maxlength="500" placeholder="es. visita medica"></textarea>
+    ${!isAdmin ? `<div class="msg info" style="display:flex;gap:8px;align-items:center">${ico("bell", 2, "#348477").replace("<svg", '<svg style="width:18px;height:18px;flex-shrink:0"')} Gli amministratori riceveranno subito una notifica.</div>` : ""}
+    <div id="am"></div>
+    <div class="actions"><button class="btn sec" id="ac">Annulla</button><button class="btn" id="as">Invia</button></div>`, async m => {
+    const setType = t => { sel = t; $$(".chip", m).forEach(c => c.classList.toggle("on", c.dataset.t === t)); $("#anl", m).textContent = t === "assenza" ? "Motivo (obbligatorio)" : "Note (facoltative)"; };
+    $$(".chip", m).forEach(c => c.onclick = () => setType(c.dataset.t));
+    setType(sel);
+    const count = async () => {
+      const f = $("#af", m).value; let t = $("#ato", m).value;
+      if (f && (!t || t < f)) { $("#ato", m).value = f; t = f; }
+      if (!f) return;
+      try {
+        const r = await api(`entries?from=${f}&to=${t}` + (isAdmin ? `&user=${encodeURIComponent($("#au", m).value)}` : ""));
+        const cal = new Set(r.calendar.map(c => c.date));
+        let n = 0; for (let d = f; d <= t; d = addDays(d, 1)) { if (!isWE(parseD(d)) && !cal.has(d)) n++; if (n > 400) break; }
+        $("#acount", m).innerHTML = n ? `<b>${n}</b> ${plural(n, "giorno lavorativo", "giorni lavorativi")} (esclusi weekend e festivi)` : `<span style="color:var(--err)">Nessun giorno lavorativo nel periodo</span>`;
+      } catch (_) {}
+    };
+    $("#af", m).onchange = count; $("#ato", m).onchange = count; count();
+    $("#ac", m).onclick = closeSheet;
+    $("#as", m).onclick = async () => {
+      const body = { type: sel, from: $("#af", m).value, to: $("#ato", m).value, note: $("#an", m).value.trim() };
+      if (isAdmin) body.user = $("#au", m).value;
+      $("#as", m).disabled = true;
+      try {
+        const r = await api("absences", { method: "POST", body });
+        closeSheet();
+        toast(isAdmin ? `Assenza registrata (${r.days} ${plural(r.days, "giorno", "giorni")})` : "Assenza inviata: gli amministratori sono stati avvisati");
+        (opts.after || (() => go(state.tab)))();
+      } catch (e) { $("#am", m).innerHTML = `<div class="msg err">${esc(e.message)}</div>`; $("#as", m).disabled = false; }
+    };
+  });
+}
+async function cancelAbsence(g, after) {
+  const isAdmin = ME.role === "admin";
+  if (!confirm(`Annullare ${typeLabel(g.type).toLowerCase()} ${periodText(g)}?${isAdmin ? "" : " Gli amministratori riceveranno una notifica."}`)) return;
+  try {
+    await api(`absences?from=${g.from}&to=${g.to}` + (isAdmin ? `&user=${encodeURIComponent(g.user)}` : ""), { method: "DELETE" });
+    closeSheet(); toast("Assenza annullata: torni presente"); after();
+  } catch (e) { toast(e.message, true); }
+}
+
+// ---------- PERSONALE: Oggi ----------
+async function staffHome() {
+  setTitle("Ciao " + ME.name.split(" ")[0], longDate(TODAY));
+  const from = addDays(TODAY, -40), to = addDays(TODAY, 120);
+  const r = await api(`entries?from=${from}&to=${to}`);
+  const calBy = Object.fromEntries(r.calendar.map(c => [c.date, c]));
+  const byDate = Object.fromEntries(r.entries.map(e => [e.date, e]));
+  const st = dayStatus(TODAY, byDate[TODAY], calBy[TODAY]);
+  const groups = groupAbsences(r.entries, calBy).filter(g => g.to >= TODAY);
+  // statistiche del mese corrente
+  const m = TODAY.slice(0, 7); let pres = 0; const cnt = {};
+  daysOfMonth(m).forEach(d => { const s = ymd(d), e = byDate[s]; if (e && ABS.includes(e.type)) cnt[e.type] = (cnt[e.type] || 0) + 1; else if (s <= TODAY && (e || (!isWE(d) && !calBy[s]))) pres++; });
+  const cls = st.k === "presente" ? "" : ABS.includes(st.k) ? "abs" : "off";
+  const icon = st.k === "presente" ? ico("check", 3, "#348477") : ABS.includes(st.k) ? ico("cal", 2.2, "#b7791f") : ico("sun", 2.2, "#6b8681");
+  const sub = st.k === "presente" ? "La presenza è registrata automaticamente." : st.note ? st.note : st.k === "riposo" ? "Buon riposo!" : "";
+  $("#view").innerHTML = `
+    ${pwBanner()}
+    <div class="hero ${cls}"><div class="k">Oggi · ${esc(longDate(TODAY))}</div>
+      <div class="st"><div class="ic">${icon}</div><b>${esc(st.label)}</b></div>
+      <div class="d">${esc(sub)}</div></div>
+    <button class="btn full" id="bAbs" style="min-height:54px;font-size:16px">${ico("plus", 2.4)} Segnala un'assenza</button>
+    <div class="sec-title">Prossime assenze</div>
+    <div class="card" style="padding:6px 18px">${groups.length ? `<div class="list">${groups.map((g, i) => `<div class="li click" data-g="${i}"><span class="tag t-${g.type}">${CODE[g.type]}</span><div class="grow"><div class="t1">${esc(typeLabel(g.type))}</div><div class="t2">${esc(periodText(g))} · ${g.days} ${plural(g.days, "giorno", "giorni")}${g.note ? " · " + esc(g.note) : ""}</div></div><span class="muted">›</span></div>`).join("")}</div>` : `<div class="empty">Nessuna assenza programmata</div>`}</div>
+    <div class="sec-title">${esc(monthLabel(m))}</div>
+    <div class="stats">
+      <div class="stat"><div class="v">${pres}</div><div class="k">Giorni presente</div></div>
+      <div class="stat"><div class="v">${cnt.ferie || 0}</div><div class="k">Ferie</div></div>
+      <div class="stat"><div class="v">${(cnt.permesso || 0) + (cnt.malattia || 0) + (cnt.assenza || 0)}</div><div class="k">Altre assenze</div></div>
+    </div>
+    <div id="inst"></div>`;
+  renderInstall($("#inst"));
+  $("#bAbs").onclick = () => absenceSheet({ from: TODAY });
+  $$("[data-g]").forEach(x => x.onclick = () => absenceDetail(groups[x.dataset.g], staffHome));
+}
+function absenceDetail(g, after) {
+  sheet(`<span class="tag t-${g.type}">${esc(typeLabel(g.type))}</span>
+    <h3 style="margin-top:10px">${esc(g.from === g.to ? longDate(g.from) : `Dal ${longDate(g.from)} al ${longDate(g.to)}`)}</h3>
+    ${ME.role === "admin" ? `<div class="muted small">${esc(userName(g.user))}</div>` : ""}
+    <div class="small muted" style="margin-top:4px">${g.days} ${plural(g.days, "giorno lavorativo", "giorni lavorativi")}${g.updatedAt ? " · inserita il " + esc(g.updatedAt) : ""}</div>
+    ${g.note ? `<div class="msg info">${esc(g.note)}</div>` : ""}
+    <div class="actions"><button class="btn sec" id="dc">Chiudi</button><button class="btn danger" id="dd">Annulla assenza</button></div>`, m => {
+    $("#dc", m).onclick = closeSheet;
+    $("#dd", m).onclick = () => cancelAbsence(g, after);
+  });
+}
+
+// ---------- PERSONALE: Calendario ----------
+async function staffCalendar() {
+  setTitle("Calendario", "Tocca un giorno per i dettagli");
+  const r = await api(`entries?month=${state.month}`);
+  const v = $("#view");
+  v.innerHTML = `<div class="card">${monthBar()}<div class="cal" id="cal"></div>${legend()}</div><div id="mstats"></div>`;
+  bindMonthBar(staffCalendar);
+  const byDate = Object.fromEntries(r.entries.map(e => [e.date, e]));
+  const calBy = Object.fromEntries(r.calendar.map(c => [c.date, c]));
+  renderMonthGrid($("#cal"), state.month, byDate, calBy, ds => dayDetail(ME.username, ds, byDate, calBy, r.entries, staffCalendar));
+}
+function monthBar() {
+  return `<div class="monthbar"><button class="btn sec icon" id="mp" aria-label="Mese precedente">‹</button><div class="title">${monthLabel(state.month)}</div><button class="btn sec icon" id="mn" aria-label="Mese successivo">›</button></div>`;
+}
+function bindMonthBar(fn) {
+  $("#mp").onclick = () => { state.month = shiftMonth(state.month, -1); fn(); };
+  $("#mn").onclick = () => { state.month = shiftMonth(state.month, 1); fn(); };
+}
+function legend() {
+  return `<div class="legend"><span><span class="sw" style="background:#3f9f88;border-radius:50%"></span>Presente</span><span><span class="tag t-ferie" style="padding:0 5px">F</span>Ferie</span><span><span class="tag t-permesso" style="padding:0 5px">PE</span>Permesso</span><span><span class="tag t-malattia" style="padding:0 5px">M</span>Malattia</span><span><span class="tag t-assenza" style="padding:0 5px">A</span>Altro</span><span><span class="sw" style="background:var(--fest)"></span>Festivo</span><span><span class="sw" style="background:var(--ch)"></span>Chiusura</span></div>`;
+}
+function renderMonthGrid(el, month, byDate, calBy, onClick) {
+  const days = daysOfMonth(month);
+  const lead = (days[0].getDay() + 6) % 7;
+  let h = DOW.map(d => `<div class="dow">${d.slice(0, 2)}</div>`).join("") + `<div class="day out"></div>`.repeat(lead);
+  days.forEach(d => {
+    const s = ymd(d), e = byDate[s], c = calBy[s], st = dayStatus(s, e, c);
+    const cls = ["day", c ? (c.kind === "festivo" ? "fest" : "ch") : isWE(d) ? "we" : "", s === TODAY ? "today" : ""].join(" ");
+    let mark = "";
+    if (ABS.includes(st.k)) mark = `<span class="code t-${st.k}">${CODE[st.k]}</span>`;
+    else if (st.k === "presente") mark = `<span class="dot" style="background:#3f9f88"></span>`;
+    else if (st.k === "previsto") mark = `<span class="dot" style="background:#cfe5dd"></span>`;
+    h += `<div class="${cls}" data-d="${s}">${d.getDate()}${mark}</div>`;
+  });
+  el.innerHTML = h;
+  $$(".day[data-d]", el).forEach(x => x.onclick = () => onClick(x.dataset.d));
+}
+function dayDetail(user, ds, byDate, calBy, entries, after) {
+  const e = byDate[ds], c = calBy[ds], st = dayStatus(ds, e, c);
+  if (ME.role === "admin") return adminDaySheet(user, ds, e, c, after);
+  if (ABS.includes(st.k)) {
+    const g = groupAbsences(entries, calBy).find(g => g.from <= ds && g.to >= ds);
+    return absenceDetail(g, after);
+  }
+  const working = !isWE(parseD(ds)) && !c;
+  sheet(`<h3 style="text-transform:capitalize">${esc(longDate(ds))}</h3>
+    <div style="margin-top:10px"><span class="tag t-${st.k === "previsto" ? "presente" : st.k}">${esc(st.label)}</span></div>
+    ${st.note ? `<div class="msg info">${esc(st.note)}</div>` : ""}
+    ${working ? `<div class="small muted" style="margin-top:10px">Nei giorni lavorativi risulti presente in automatico. Se sei assente, segnalalo qui.</div>` : ""}
+    <div class="actions"><button class="btn sec" id="dc">Chiudi</button>${working ? `<button class="btn" id="da">Segnala assenza</button>` : ""}</div>`, m => {
+    $("#dc", m).onclick = closeSheet;
+    if (working) $("#da", m).onclick = () => absenceSheet({ from: ds, to: ds, after });
+  });
+}
+
+// ---------- PERSONALE: Assenze ----------
+async function staffAbsences() {
+  setTitle("Le mie assenze", "Ultimi 12 mesi e prossime");
+  const r = await api(`entries?from=${addDays(TODAY, -365)}&to=${addDays(TODAY, 365)}`);
+  const calBy = Object.fromEntries(r.calendar.map(c => [c.date, c]));
+  const groups = groupAbsences(r.entries, calBy);
+  const fut = groups.filter(g => g.to >= TODAY), past = groups.filter(g => g.to < TODAY).reverse();
+  const tot = {}; groups.filter(g => g.from.slice(0, 4) === TODAY.slice(0, 4)).forEach(g => tot[g.type] = (tot[g.type] || 0) + g.days);
+  const item = (g, i, k) => `<div class="li click" data-k="${k}" data-i="${i}"><span class="tag t-${g.type}">${CODE[g.type]}</span><div class="grow"><div class="t1">${esc(typeLabel(g.type))}</div><div class="t2">${esc(periodText(g))} · ${g.days} ${plural(g.days, "giorno", "giorni")}${g.note ? " · " + esc(g.note) : ""}</div></div><span class="muted">›</span></div>`;
+  $("#view").innerHTML = `
+    <button class="btn full" id="bAbs">${ico("plus", 2.4)} Segnala un'assenza</button>
+    <div class="sec-title">Anno ${TODAY.slice(0, 4)}</div>
+    <div class="stats"><div class="stat"><div class="v">${tot.ferie || 0}</div><div class="k">Giorni di ferie</div></div><div class="stat"><div class="v">${tot.permesso || 0}</div><div class="k">Permessi</div></div><div class="stat"><div class="v">${(tot.malattia || 0) + (tot.assenza || 0)}</div><div class="k">Malattia e altro</div></div></div>
+    <div class="sec-title">In programma</div>
+    <div class="card" style="padding:6px 18px">${fut.length ? `<div class="list">${fut.map((g, i) => item(g, i, "f")).join("")}</div>` : `<div class="empty">Nessuna assenza programmata</div>`}</div>
+    <div class="sec-title">Passate</div>
+    <div class="card" style="padding:6px 18px">${past.length ? `<div class="list">${past.map((g, i) => item(g, i, "p")).join("")}</div>` : `<div class="empty">Nessuna assenza negli ultimi 12 mesi</div>`}</div>`;
+  $("#bAbs").onclick = () => absenceSheet({ from: TODAY });
+  $$("[data-k]").forEach(x => x.onclick = () => absenceDetail((x.dataset.k === "f" ? fut : past)[x.dataset.i], staffAbsences));
+}
+
+// ---------- AMMINISTRATORE: Oggi ----------
+async function adminToday() {
+  const ds = state.day;
+  setTitle(ds === TODAY ? "Oggi" : "Presenze del giorno", longDate(ds));
+  const r = await api(`entries?from=${ds}&to=${ds}`);
+  const c = r.calendar[0];
+  const staff = USERS.filter(u => u.role === "staff");
+  const rows = staff.map(u => { const e = r.entries.find(x => x.user === u.username); return { u, e, st: dayStatus(ds, e, c) }; });
+  const present = rows.filter(x => x.st.k === "presente" || x.st.k === "previsto").length;
+  const absent = rows.filter(x => ABS.includes(x.st.k)).length;
+  $("#view").innerHTML = `
+    ${pwBanner()}
+    <div class="card" style="padding:12px">
+      <div class="monthbar" style="margin:0"><button class="btn sec icon" id="dp">‹</button><div class="title" style="font-size:15px">${esc(longDate(ds))}</div><button class="btn sec icon" id="dn">›</button></div>
+      ${ds !== TODAY ? `<button class="btn sec sm full" id="dt" style="margin-top:10px">Torna a oggi</button>` : ""}
+    </div>
+    ${c ? `<div class="msg ${c.kind === "festivo" ? "err" : "warn"}" style="margin:0 0 14px">${c.kind === "festivo" ? "Giorno festivo" : "Chiusura"}: <b>${esc(c.desc)}</b></div>` : ""}
+    <div class="stats" style="grid-template-columns:1fr 1fr;margin-bottom:14px">
+      <div class="stat"><div class="v">${present}</div><div class="k">${ds > TODAY ? "Presenti previsti" : "Presenti"}</div></div>
+      <div class="stat"><div class="v" style="color:${absent ? "#b7791f" : "var(--brand-d)"}">${absent}</div><div class="k">Assenti</div></div>
+    </div>
+    <div class="card" style="padding:6px 18px"><div class="list">${rows.map(x => `<div class="li click" data-u="${esc(x.u.username)}"><div class="av">${esc(initials(x.u.name))}</div><div class="grow"><div class="t1">${esc(x.u.name)}</div>${x.st.note && ABS.includes(x.st.k) ? `<div class="t2">${esc(x.st.note)}</div>` : ""}</div><span class="tag t-${x.st.k === "previsto" ? "presente" : x.st.k}">${esc(x.st.k === "previsto" ? "Presente" : x.st.label)}</span></div>`).join("")}</div></div>
+    <button class="btn sec full" id="bAbs" style="margin-top:4px">${ico("plus", 2.4)} Inserisci un'assenza</button>
+    <div id="inst"></div>`;
+  renderInstall($("#inst"));
+  $("#dp").onclick = () => { state.day = addDays(state.day, -1); adminToday(); };
+  $("#dn").onclick = () => { state.day = addDays(state.day, 1); adminToday(); };
+  if ($("#dt")) $("#dt").onclick = () => { state.day = TODAY; adminToday(); };
+  $("#bAbs").onclick = () => absenceSheet({ from: ds, after: adminToday });
+  $$("[data-u]").forEach(x => x.onclick = () => { const u = x.dataset.u; adminDaySheet(u, ds, r.entries.find(e => e.user === u), c, adminToday); });
+}
+function adminDaySheet(user, ds, e, c, after) {
+  const working = !isWE(parseD(ds)) && !c;
+  const cur = e ? (WORK.has(e.type) ? "presenza" : e.type) : (working ? "presenza" : "riposo");
+  const opts = working ? [["presenza", "Presente"], ...ABS.map(t => [t, ABS_LABEL[t]])] : [["riposo", c ? (c.kind === "festivo" ? "Festivo" : "Chiusura") : "Non lavorativo"], ["presenza", "Presente (ha lavorato)"]];
+  let sel = cur;
+  sheet(`<h3>${esc(userName(user))}</h3><div class="small muted" style="text-transform:capitalize">${esc(longDate(ds))}</div>
+    ${c ? `<div class="msg ${c.kind === "festivo" ? "err" : "warn"}">${c.kind === "festivo" ? "Festivo" : "Chiusura"}: ${esc(c.desc)}</div>` : ""}
+    <label class="l">Situazione del giorno</label>
+    <div class="chips">${opts.map(([k, l]) => `<button type="button" class="chip ${k === sel ? "on" : ""}" data-t="${k}">${esc(l)}</button>`).join("")}</div>
+    <label class="l">Note</label><textarea id="en" rows="2" maxlength="500">${esc(e ? e.note : "")}</textarea>
+    ${e && e.updatedAt ? `<div class="small muted" style="margin-top:8px">Ultima modifica ${esc(e.updatedAt)} · ${esc(userName(e.updatedBy))}</div>` : ""}
+    <div id="em"></div>
+    <div class="actions"><button class="btn sec" id="ec">Annulla</button><button class="btn" id="es">Salva</button></div>`, m => {
+    $$(".chip", m).forEach(ch => ch.onclick = () => { sel = ch.dataset.t; $$(".chip", m).forEach(x => x.classList.toggle("on", x === ch)); });
+    $("#ec", m).onclick = closeSheet;
+    $("#es", m).onclick = async () => {
+      try {
+        if (sel === "riposo" || (sel === "presenza" && working)) await api(`entries?user=${encodeURIComponent(user)}&date=${ds}`, { method: "DELETE" });
+        else {
+          if (sel === "assenza" && !$("#en", m).value.trim()) throw new Error("Indicare il motivo dell'assenza");
+          await api("entries", { method: "PUT", body: { user, date: ds, type: sel, note: $("#en", m).value.trim() } });
+        }
+        closeSheet(); toast("Giornata aggiornata"); after();
+      } catch (err) { $("#em", m).innerHTML = `<div class="msg err">${esc(err.message)}</div>`; }
+    };
+  });
+}
+
+// ---------- AMMINISTRATORE: Notifiche ----------
+async function viewNotifications() {
+  setTitle("Notifiche", "Assenze segnalate dal personale");
+  const r = await api("notifications");
+  $("#view").innerHTML = `<div id="pushCard"></div>
+    <div class="card" style="padding:6px 18px">${r.items.length ? `<div class="list">${r.items.map(n => `
+      <div class="li notif ${n.read ? "" : "unread"}">
+        <div class="av">${esc(initials(n.name))}</div>
+        <div class="grow"><div class="t1">${esc(n.title)}</div><div class="t2">${esc(n.body.replace(n.name + " ha segnalato ", "").replace(/^./, s => s.toUpperCase()))}</div><div class="t2" style="font-size:12px">${esc(fmtIT(n.time.slice(0, 10)))} alle ${esc(n.time.slice(11))}</div></div>
+        ${n.read ? "" : `<span class="ndot"></span>`}
+      </div>`).join("")}</div>` : `<div class="empty">Nessuna notifica.<br>Quando il personale segnala un'assenza la vedrai qui.</div>`}</div>`;
+  renderPushCard($("#pushCard"), true);
+  if (r.unread) { await api("notifications", { method: "POST", body: {} }).catch(()=>{}); pollUnread(); }
+}
+
+// notifiche push su questo dispositivo
+async function pushState() {
+  const supported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  if (IS_DEMO) return { ok: false, why: "demo" };
+  if (!window.isSecureContext) return { ok: false, why: "http" };
+  if (!supported) return { ok: false, why: isIOS() && !isStandalone() ? "ios-install" : "unsupported" };
+  const reg = await navigator.serviceWorker.ready;
+  const sub = await reg.pushManager.getSubscription();
+  return { ok: true, reg, sub, perm: Notification.permission };
+}
+async function renderPushCard(el, compact) {
+  const s = await pushState().catch(() => ({ ok: false, why: "unsupported" }));
+  if (compact && s.ok && s.sub && s.perm === "granted") { el.innerHTML = ""; return; }
+  const why = {
+    demo: "Nella versione dimostrativa le notifiche compaiono qui e sull'icona dell'app.",
+    http: "Le notifiche sul telefono funzionano con il link internet (https). Apri l'app dal link condiviso.",
+    "ios-install": "Su iPhone aggiungi prima l'app alla schermata Home (Condividi → Aggiungi alla schermata Home), poi aprila da lì.",
+    unsupported: "Questo browser non supporta le notifiche push.",
+  };
+  let body;
+  if (!s.ok) body = `<div class="small muted">${why[s.why]}</div>`;
+  else if (s.perm === "denied") body = `<div class="small muted">Le notifiche sono bloccate: abilitale dalle impostazioni del telefono per questa app.</div>`;
+  else if (s.sub && s.perm === "granted") body = `<div class="small" style="color:var(--ok)">Attive su questo dispositivo.</div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn sm sec" id="pTest">Invia prova</button><button class="btn sm danger" id="pOff">Disattiva</button></div>`;
+  else body = `<div class="small muted">Ricevi un avviso sul telefono quando qualcuno segnala un'assenza.</div><button class="btn sm" id="pOn" style="margin-top:10px">${ico("bell")} Attiva notifiche</button>`;
+  el.innerHTML = `<div class="banner"><div class="bi">${ico("bell", 2, "#348477")}</div><div style="flex:1"><b>Notifiche su questo telefono</b>${body}</div></div>`;
+  const on = $("#pOn", el), off = $("#pOff", el), test = $("#pTest", el);
+  if (on) on.onclick = async () => {
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted") { toast("Permesso non concesso", true); return renderPushCard(el, compact); }
+      const k = await api("push");
+      const key = Uint8Array.from(atob(k.publicKey.replace(/-/g, "+").replace(/_/g, "/")), ch => ch.charCodeAt(0));
+      const sub = await s.reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+      const j = sub.toJSON();
+      await api("push", { method: "POST", body: { action: "subscribe", endpoint: j.endpoint, keys: j.keys, device: (isIOS() ? "iPhone" : /android/i.test(navigator.userAgent) ? "Android" : "Computer") + " · " + new Date().toLocaleDateString("it-IT") } });
+      toast("Notifiche attivate"); renderPushCard(el, false);
+    } catch (e) { toast("Attivazione non riuscita: " + e.message, true); }
+  };
+  if (off) off.onclick = async () => { const ep = s.sub.endpoint; await s.sub.unsubscribe().catch(()=>{}); await api("push", { method: "POST", body: { action: "unsubscribe", endpoint: ep } }).catch(()=>{}); toast("Notifiche disattivate"); renderPushCard(el, false); };
+  if (test) test.onclick = async () => { try { await api("push", { method: "POST", body: { action: "test" } }); toast("Notifica di prova inviata"); } catch (e) { toast(e.message, true); } };
+}
+
+// ---------- AMMINISTRATORE: Personale ----------
+async function viewStaff() {
+  if (state.staffView) return staffMonth(state.staffView);
+  setTitle("Personale", monthLabel(state.month));
+  const r = await api(`entries?month=${state.month}`);
+  const calBy = Object.fromEntries(r.calendar.map(c => [c.date, c]));
+  const staff = USERS.filter(u => u.role === "staff");
+  const days = daysOfMonth(state.month);
+  const cards = staff.map(u => {
+    const by = Object.fromEntries(r.entries.filter(e => e.user === u.username).map(e => [e.date, e]));
+    let pres = 0; const cnt = {};
+    days.forEach(d => { const s = ymd(d), e = by[s]; if (e && ABS.includes(e.type)) cnt[e.type] = (cnt[e.type] || 0) + 1; else if (s <= TODAY && (e || (!isWE(d) && !calBy[s]))) pres++; });
+    const groups = groupAbsences(r.entries.filter(e => e.user === u.username), calBy);
+    return `<div class="card click" data-u="${esc(u.username)}" style="cursor:pointer">
+      <div style="display:flex;gap:12px;align-items:center"><div class="av">${esc(initials(u.name))}</div><div class="grow" style="flex:1"><div class="t1" style="font-weight:600">${esc(u.name)}</div><div class="small muted">${pres} ${plural(pres, "giorno", "giorni")} di presenza${state.month === TODAY.slice(0, 7) ? " fino a oggi" : ""}</div></div><span class="muted">›</span></div>
+      ${groups.length ? `<div class="chips" style="margin-top:12px">${groups.map(g => `<span class="tag t-${g.type}">${esc(ABS_LABEL[g.type])} · ${esc(g.from === g.to ? fmtShort(g.from) : fmtShort(g.from) + "–" + fmtShort(g.to))}</span>`).join("")}</div>` : `<div class="small muted" style="margin-top:10px">Nessuna assenza nel mese</div>`}
+    </div>`;
+  }).join("");
+  $("#view").innerHTML = `<div class="card" style="padding:12px">${monthBar()}<button class="btn sec full sm" id="dl">${ico("down")} Scarica report Excel del mese</button></div>${cards}`;
+  bindMonthBar(viewStaff);
+  $("#dl").onclick = () => { const d = daysOfMonth(state.month); download(ymd(d[0]), ymd(d[d.length - 1]), ""); };
+  $$("[data-u]").forEach(x => x.onclick = () => { state.staffView = x.dataset.u; staffMonth(x.dataset.u); });
+}
+async function staffMonth(user) {
+  setTitle(userName(user), monthLabel(state.month));
+  const r = await api(`entries?month=${state.month}&user=${encodeURIComponent(user)}`);
+  const byDate = Object.fromEntries(r.entries.map(e => [e.date, e]));
+  const calBy = Object.fromEntries(r.calendar.map(c => [c.date, c]));
+  const groups = groupAbsences(r.entries, calBy);
+  $("#view").innerHTML = `<button class="btn sec sm" id="back" style="margin-bottom:12px">‹ Tutto il personale</button>
+    <div class="card">${monthBar()}<div class="cal" id="cal"></div>${legend()}</div>
+    <div class="sec-title">Assenze del mese</div>
+    <div class="card" style="padding:6px 18px">${groups.length ? `<div class="list">${groups.map((g, i) => `<div class="li click" data-g="${i}"><span class="tag t-${g.type}">${CODE[g.type]}</span><div class="grow"><div class="t1">${esc(typeLabel(g.type))}</div><div class="t2">${esc(periodText(g))} · ${g.days} ${plural(g.days, "giorno", "giorni")}${g.note ? " · " + esc(g.note) : ""}</div></div><span class="muted">›</span></div>`).join("")}</div>` : `<div class="empty">Nessuna assenza: presente in tutti i giorni lavorativi</div>`}</div>
+    <div class="row2"><button class="btn sec" id="bAbs">${ico("plus", 2.4)} Assenza</button><button class="btn sec" id="dl">${ico("down")} Excel</button></div>`;
+  $("#back").onclick = () => { state.staffView = null; viewStaff(); };
+  bindMonthBar(() => staffMonth(user));
+  const again = () => staffMonth(user);
+  renderMonthGrid($("#cal"), state.month, byDate, calBy, ds => adminDaySheet(user, ds, byDate[ds], calBy[ds], again));
+  $$("[data-g]").forEach(x => x.onclick = () => absenceDetail(groups[x.dataset.g], again));
+  $("#bAbs").onclick = () => absenceSheet({ user, from: TODAY, after: again });
+  $("#dl").onclick = () => { const d = daysOfMonth(state.month); download(ymd(d[0]), ymd(d[d.length - 1]), user); };
+}
+
+// ---------- AMMINISTRATORE: Festivi ----------
+async function viewHolidays() {
+  const y = state.calYear;
+  setTitle("Festivi e chiusure", "Anno " + y);
+  const list = await api(`calendar?year=${y}`);
+  const byMonth = {};
+  list.forEach(c => (byMonth[Number(c.date.slice(5, 7)) - 1] ||= []).push(c));
+  const nf = list.filter(c => c.kind === "festivo").length;
+  $("#view").innerHTML = `
+    <div class="card" style="padding:12px"><div class="monthbar" style="margin:0"><button class="btn sec icon" id="yp">‹</button><div class="title">Anno ${y}</div><button class="btn sec icon" id="yn">›</button></div></div>
+    <div class="row2" style="margin-bottom:6px"><button class="btn" id="add">${ico("plus", 2.4)} Aggiungi</button><button class="btn sec" id="hol">Festività nazionali</button></div>
+    <div class="small muted" style="margin:8px 4px 0">${nf} festivi · ${list.length - nf} giorni di chiusura. In questi giorni il personale non risulta presente; tocca un giorno per modificarlo o eliminarlo.</div>
+    ${Object.keys(byMonth).length ? Object.keys(byMonth).map(m => `<div class="sec-title">${MESI[m]}</div><div class="card" style="padding:6px 18px"><div class="list">${byMonth[m].map(c => `<div class="li click" data-d="${c.date}"><div class="av" style="background:var(--${c.kind === "festivo" ? "fest" : "ch"});color:var(--${c.kind === "festivo" ? "festInk" : "chInk"})">${Number(c.date.slice(8))}</div><div class="grow"><div class="t1">${esc(c.desc)}</div><div class="t2" style="text-transform:capitalize">${esc(parseD(c.date).toLocaleDateString("it-IT", { weekday: "long" }))} · ${c.kind === "festivo" ? "Festivo" : "Chiusura"}</div></div><span class="muted">›</span></div>`).join("")}</div></div>`).join("") : `<div class="card"><div class="empty">Nessun giorno inserito per il ${y}.</div></div>`}`;
+  $("#yp").onclick = () => { state.calYear--; viewHolidays(); };
+  $("#yn").onclick = () => { state.calYear++; viewHolidays(); };
+  $("#add").onclick = () => holidaySheet();
+  $("#hol").onclick = async () => { try { const r = await api("holidays", { method: "POST", body: { year: y } }); toast(r.added ? `${r.added} festività aggiunte` : "Festività nazionali già presenti"); viewHolidays(); } catch (e) { toast(e.message, true); } };
+  $$("[data-d]").forEach(x => x.onclick = () => holidaySheet(list.find(c => c.date === x.dataset.d)));
+}
+function holidaySheet(c) {
+  sheet(`<h3>${c ? "Modifica giorno" : "Aggiungi festività o chiusura"}</h3>
+    <label class="l">Tipo</label><div class="chips" id="hk"><button type="button" class="chip ${!c || c.kind === "chiusura" ? "on" : ""}" data-k="chiusura">Chiusura aziendale</button><button type="button" class="chip ${c && c.kind === "festivo" ? "on" : ""}" data-k="festivo">Giorno festivo</button></div>
+    <div class="row2"><div><label class="l">${c ? "Data" : "Dal"}</label><input type="date" id="hf" value="${c ? c.date : ""}" ${c ? "disabled" : ""}></div>${c ? "" : `<div><label class="l">Al (facoltativo)</label><input type="date" id="ht"></div>`}</div>
+    <label class="l">Descrizione</label><input id="hd" value="${esc(c ? c.desc : "")}" placeholder="es. Santo Patrono, chiusura estiva">
+    <div id="hm"></div>
+    <div class="actions">${c ? `<button class="btn danger" id="hr">Elimina</button>` : `<button class="btn sec" id="hx">Annulla</button>`}<button class="btn" id="hs">Salva</button></div>`, m => {
+    let kind = c ? c.kind : "chiusura";
+    $$(".chip", m).forEach(ch => ch.onclick = () => { kind = ch.dataset.k; $$(".chip", m).forEach(x => x.classList.toggle("on", x === ch)); });
+    if ($("#hx", m)) $("#hx", m).onclick = closeSheet;
+    if (c) $("#hr", m).onclick = async () => { await api(`calendar?date=${c.date}`, { method: "DELETE" }); closeSheet(); toast("Giorno eliminato: torna lavorativo"); viewHolidays(); };
+    $("#hs", m).onclick = async () => {
+      try {
+        const from = $("#hf", m).value, to = c ? from : ($("#ht", m).value || from);
+        const r = await api("calendar", { method: "POST", body: { from, to, kind, desc: $("#hd", m).value } });
+        closeSheet(); toast(c ? "Giorno aggiornato" : `${r.added} ${plural(r.added, "giorno aggiunto", "giorni aggiunti")}`);
+        state.calYear = Number(from.slice(0, 4)); viewHolidays();
+      } catch (e) { $("#hm", m).innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+    };
+  });
+}
+
+// ---------- AMMINISTRATORE: Altro ----------
+async function viewMore() {
+  setTitle("Altro", "Report, condivisione e impostazioni");
+  const y = Number(TODAY.slice(0, 4)), thisM = TODAY.slice(0, 7), prevM = shiftMonth(thisM, -1);
+  const mr = m => { const x = daysOfMonth(m); return [ymd(x[0]), ymd(x[x.length - 1])]; };
+  const quick = [["Questo mese", ...mr(thisM)], ["Mese scorso", ...mr(prevM)], [`Anno ${y}`, `${y}-01-01`, `${y}-12-31`]];
+  const staff = USERS.filter(u => u.role === "staff");
+  $("#view").innerHTML = `
+    <div class="sec-title" style="margin-top:4px">Report Excel</div>
+    <div class="card">
+      <div class="chips" id="quick">${quick.map((q, i) => `<button type="button" class="chip ${i === 0 ? "on" : ""}" data-q="${i}">${q[0]}</button>`).join("")}</div>
+      <div class="row2"><div><label class="l">Dal</label><input type="date" id="rf" value="${quick[0][1]}"></div><div><label class="l">Al</label><input type="date" id="rt" value="${quick[0][2]}"></div></div>
+      <label class="l">Dipendente</label><select id="ru"><option value="">Tutto il personale</option>${staff.map(u => `<option value="${esc(u.username)}">${esc(u.name)}</option>`).join("")}</select>
+      <button class="btn full" id="rd" style="margin-top:14px">${ico("down")} Scarica Excel</button>
+    </div>
+    <div class="sec-title">Condividi l'app</div>
+    <div class="card" id="share"><div class="empty">Caricamento…</div></div>
+    <div class="sec-title">Notifiche</div>
+    <div id="pushCard"></div>
+    <div class="card" id="emailCard"><div class="empty">Caricamento…</div></div>
+    <div class="sec-title">Utenti</div>
+    <div class="card" style="padding:6px 18px"><div class="list">${USERS.map(u => `<div class="li"><div class="av">${esc(initials(u.name))}</div><div class="grow"><div class="t1">${esc(u.name)}</div><div class="t2">${u.role === "admin" ? "Amministratore" : "Personale"} · ${esc(u.username)}</div></div><button class="btn sm sec" data-r="${esc(u.username)}">Reset password</button></div>`).join("")}</div></div>
+    <div class="small muted" style="margin:0 4px 14px">Il reset reimposta la password uguale al nome utente.</div>
+    <button class="btn sec full" id="acc">Il mio account</button>`;
+  $$("[data-q]").forEach(b => b.onclick = () => { const q = quick[b.dataset.q]; $("#rf").value = q[1]; $("#rt").value = q[2]; $$("[data-q]").forEach(x => x.classList.toggle("on", x === b)); });
+  $("#rd").onclick = () => download($("#rf").value, $("#rt").value, $("#ru").value);
+  $$("[data-r]").forEach(b => b.onclick = async () => { if (!confirm(`Reimpostare la password di ${b.dataset.r}?`)) return; await api("reset-password", { method: "POST", body: { username: b.dataset.r } }); toast("Password reimpostata"); });
+  $("#acc").onclick = accountSheet;
+  renderPushCard($("#pushCard"), false);
+  renderShare($("#share"));
+  renderEmail($("#emailCard"));
+}
+
+function waText(url) {
+  return `Ciao! Ecco l'app *Gestione Presenze*: ${url}\n\nAccedi con il tuo nome utente e password (Nome.Cognome).\n📱 iPhone: apri il link con Safari → Condividi → "Aggiungi alla schermata Home".\n🤖 Android: apri con Chrome → menu ⋮ → "Installa app".`;
+}
+function qrSVG(text) {
+  try { const q = qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); } catch (_) { return ""; }
+}
+async function renderShare(el) {
+  let url = "", info = null;
+  if (IS_DEMO) url = location.href.split("#")[0].split("?")[0];
+  else {
+    try { info = await api("info"); } catch (_) {}
+    url = info && info.tunnel && info.tunnel.url ? info.tunnel.url : "";
+    if (!url && location.protocol === "https:") url = location.origin + location.pathname;
+  }
+  let html = "";
+  if (url) {
+    html = `<div class="small muted">Manda questo link al personale: aprendolo potranno installare l'app.</div>
+      <div class="qr">${qrSVG(url)}</div><div class="linkbox">${esc(url)}</div>
+      <a class="btn wa full" href="https://wa.me/?text=${encodeURIComponent(waText(url))}" target="_blank" rel="noopener">${ico("wa", 1.8)} Condividi su WhatsApp</a>
+      <button class="btn sec full" id="cp" style="margin-top:10px">Copia link</button>
+      ${IS_DEMO ? `<div class="msg warn">Versione dimostrativa: ogni telefono ha i propri dati di prova e le notifiche arrivano solo sullo stesso dispositivo.</div>` : info && info.tunnel && info.tunnel.url ? `<div class="small muted" style="margin-top:10px">Link internet temporaneo: cambia ogni volta che il programma viene riavviato sul computer.</div>` : ""}`;
+  } else {
+    const t = info ? info.tunnel : {};
+    const lan = info && info.lan && info.lan[0];
+    html = `<div class="msg warn" style="margin-top:0">${t.found ? (t.state === "in avvio" || t.state === "riconnessione" ? "Il link internet è in preparazione: riprova tra qualche secondo." : "Link internet non attivo (" + esc(t.state || "") + ").") : "Link internet non disponibile: sul computer manca il file <b>cloudflared</b>. Le istruzioni sono nel file LEGGIMI."}</div>
+      ${lan ? `<div class="small muted" style="margin-top:10px">Intanto, con i telefoni collegati al Wi-Fi dell'ufficio:</div><div class="qr">${qrSVG(lan)}</div><div class="linkbox">${esc(lan)}</div><a class="btn wa full" href="https://wa.me/?text=${encodeURIComponent(waText(lan))}" target="_blank" rel="noopener">${ico("wa", 1.8)} Condividi su WhatsApp</a>` : ""}
+      <button class="btn sec full" id="rl" style="margin-top:10px">Aggiorna</button>`;
+  }
+  el.innerHTML = html;
+  if ($("#cp", el)) $("#cp", el).onclick = async () => { try { await navigator.clipboard.writeText(url); toast("Link copiato"); } catch (_) { prompt("Copia il link:", url); } };
+  if ($("#rl", el)) $("#rl", el).onclick = () => renderShare(el);
+}
+async function renderEmail(el) {
+  if (IS_DEMO) { el.innerHTML = `<b>Avvisi via email</b><div class="small muted" style="margin-top:4px">Disponibili nella versione completa: ogni amministratore può ricevere un'email per ogni assenza segnalata.</div>`; return; }
+  const s = await api("settings");
+  el.innerHTML = `<b>Avvisi via email</b><div class="small muted" style="margin-top:4px">Ricevi anche un'email per ogni assenza segnalata.</div>
+    <label class="l">La mia email</label><input type="email" id="em" value="${esc(s.email)}" placeholder="nome@esempio.it" autocomplete="email">
+    <details ${s.smtpHost ? "" : "open"} style="margin-top:12px"><summary>Server di posta (SMTP) ${s.smtpHost ? "· configurato" : "· da configurare"}</summary>
+      <div class="small muted">Per Gmail: server smtp.gmail.com, porta 587, utente = indirizzo Gmail, password = "password per le app" di Google.</div>
+      <div class="row2"><div><label class="l">Server</label><input id="sh" value="${esc(s.smtpHost)}" placeholder="smtp.gmail.com" autocapitalize="none"></div><div><label class="l">Porta</label><input id="sp" type="number" value="${s.smtpPort || 587}"></div></div>
+      <label class="l">Utente</label><input id="su" value="${esc(s.smtpUser)}" autocapitalize="none" autocomplete="off">
+      <label class="l">Password ${s.smtpPassSet ? "(lascia vuoto per non cambiarla)" : ""}</label><input id="sw" type="password" autocomplete="new-password">
+      <label class="l">Mittente (facoltativo)</label><input id="sf" value="${esc(s.smtpFrom)}" placeholder="uguale all'utente" autocapitalize="none">
+    </details>
+    <div id="emsg"></div>
+    <div class="row2" style="margin-top:14px"><button class="btn sec" id="et">Invia prova</button><button class="btn" id="es">Salva</button></div>`;
+  const save = () => api("settings", { method: "POST", body: { email: $("#em", el).value, updateSMTP: true, smtpHost: $("#sh", el).value, smtpPort: Number($("#sp", el).value) || 587, smtpUser: $("#su", el).value, smtpPass: $("#sw", el).value, smtpFrom: $("#sf", el).value } });
+  $("#es", el).onclick = async () => { try { await save(); toast("Impostazioni salvate"); renderEmail(el); } catch (e) { $("#emsg", el).innerHTML = `<div class="msg err">${esc(e.message)}</div>`; } };
+  $("#et", el).onclick = async () => {
+    $("#emsg", el).innerHTML = `<div class="msg info">Invio in corso…</div>`;
+    try { await save(); const r = await api("settings/test-email", { method: "POST" }); $("#emsg", el).innerHTML = `<div class="msg ok">Email di prova inviata a ${esc(r.sent)}</div>`; }
+    catch (e) { $("#emsg", el).innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+  };
+}
+
+function download(from, to, user) {
+  if (!from || !to) { toast("Indicare le date del periodo", true); return; }
+  const url = `api/report?from=${from}&to=${to}` + (user ? `&user=${encodeURIComponent(user)}` : "");
+  fetch(url, { credentials: "same-origin" }).then(async r => {
+    if (!r.ok) { let m = "Errore"; try { m = (await r.json()).error; } catch (_) {} throw new Error(m); }
+    const blob = await r.blob();
+    const name = `Report_Presenze_${from}_${to}.xlsx`;
+    const file = new File([blob], name, { type: blob.type });
+    if (navigator.canShare && navigator.canShare({ files: [file] }) && /iphone|ipad|android/i.test(navigator.userAgent)) {
+      try { await navigator.share({ files: [file], title: name }); return; } catch (e) { if (e.name === "AbortError") return; }
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast("Report Excel scaricato");
+  }).catch(e => toast(e.message, true));
+}
+
+// ---------- avvio ----------
+if ("serviceWorker" in navigator && (window.isSecureContext || IS_DEMO)) navigator.serviceWorker.register("sw.js").catch(() => {});
+boot().catch(() => showLogin());
+</script>
+</body>
+</html>
